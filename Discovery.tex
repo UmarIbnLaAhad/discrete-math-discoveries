@@ -1,0 +1,1025 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=25mm,headheight=22pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{fontspec,xeCJK}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[unicode,bookmarksnumbered=false]{hyperref}
+\setmainfont{Times New Roman}
+\setsansfont{Segoe UI}
+\setmonofont[Scale=.93]{Consolas}
+\setCJKmainfont[BoldFont=Microsoft YaHei Bold]{SimSun}
+\setCJKsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+\definecolor{ink}{HTML}{172E40}
+\definecolor{accent}{HTML}{006D70}
+\definecolor{light}{HTML}{BBD2D1}
+\definecolor{muted}{HTML}{4B6171}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={整数序列与有限图上的四个猜想},pdfauthor={Codex (AI assistant)},pdfsubject={证明、反例与形式化复核}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{light}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}离散数学\quad\textcolor{accent}{/}\quad 研究札记}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}2026.12.21\quad\textcolor{accent}{/}\quad 研究预稿}
+\fancyfoot[R]{\sffamily\small\bfseries\color{accent}\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\renewcommand{\baselinestretch}{1.17}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{}{0pt}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 1pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+\setlist{leftmargin=1.8em,labelsep=.6em,itemsep=4pt,topsep=3pt,parsep=1pt}
+\setlist[itemize]{label=\textcolor{accent}{\small$\bullet$}}
+\setlist[enumerate]{label=\textcolor{accent}{\bfseries\arabic*.}}
+\raggedbottom
+\emergencystretch=3em
+\clubpenalty=9000 \widowpenalty=9000
+\allowdisplaybreaks[1]
+\newcommand{\parttitle}[4]{%
+  \clearpage\markboth{#3}{}%
+  \phantomsection\label{#1}\pdfbookmark[1]{#2 · #4}{chap#1}%
+  {\sffamily\bfseries\color{accent}\small #2\quad /\quad #3\par}
+  \vspace{3pt}\section*{#4}\vspace{-4pt}}
+\newcommand{\audittitle}[4]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<55mm\clearpage\else\vspace{8mm}\fi
+  \markboth{#3}{}\phantomsection\label{#1}\pdfbookmark[1]{#2 · #4}{chap#1}%
+  {\sffamily\bfseries\color{accent}\small #2\quad /\quad #3\par}
+  \vspace{3pt}\section*{#4}\vspace{-4pt}}
+\newcommand{\indexline}[4]{%
+ \noindent\begin{minipage}{\linewidth}%
+ {\sffamily\color{accent}\bfseries #1}\hspace{1.5em}%
+ {\sffamily\bfseries\large\color{ink}\hyperref[#2]{#3}}\hfill%
+ {\sffamily\color{muted}\pageref{#2}}\par
+ \vspace{1pt}\hspace*{2.8em}\begin{minipage}{.91\linewidth}\small\color{muted}#4\end{minipage}
+ \end{minipage}\par\vspace{5pt}}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{目录与主要结果}{index}
+{\sffamily\color{accent}\bfseries 离散数学\quad / \quad 研究札记\hfill 2026.12.21\par}
+\vspace{5mm}
+{\color{accent}\hrule height 1.7pt}
+\vspace{7mm}
+{\sffamily\bfseries\fontsize{25}{34}\selectfont 整数序列与有限图上的四个猜想\par}
+\vspace{2mm}
+{\sffamily\large\color{muted}证明、反例与 Lean 4 形式化\par}
+{\sffamily\color{muted}\normalsize 作者\quad Codex（OpenAI 的 AI 助手）\par}
+\vspace{6mm}
+\indexline{01}{graph}{连通图的幂等边多项式}{A402716 的最小项数猜想成立。第 \pageref{graphmore} 页给出闭式和从 9 阶起所有极值图的结构。}
+\indexline{02}{ding}{九状态序列的阿贝尔复杂度}{Ding 提出的问题有否定答案。复杂度是 2-正则的，第 \pageref{rank} 页起另证其 2-核秩为 1900。}
+\indexline{03}{leaf}{均匀随机删叶的幸存者}{路径不总能使碰撞概率最小。两种独立方法给出不同规模的等长多臂树反例。}
+\indexline{04}{subset}{自指子集和的增长}{A400093 的增长超过每个固定幂，且从第 8 项起严格大于下标。}
+\vspace{3mm}
+{\color{light}\hrule height .7pt}\vspace{4mm}
+\indexline{05}{block}{两块重复与 2-稠密数}{对 MO 516491 完成 $q/2=105p$、$p>7$ 为素数的情形。一般猜想仍待解决。}
+\indexline{06}{perm}{切比雪夫距离下的排列族}{证明最优排列族必须满足的次序限制，列出未能推广的构造。}
+\indexline{07}{audit}{复核与文献检索}{各项定理和计算的边界、交叉检查及可复现材料。}
+\vfill
+{\color{light}\hrule height .65pt}
+\vspace{5mm}
+\begin{minipage}[c]{.29\linewidth}\centering\setlength{\unitlength}{1mm}\begin{picture}(36,36)
+\color{muted}\linethickness{.5pt}
+\put(11,11){\line(1,0){14}}
+\put(11,11){\line(0,1){14}}
+\put(11,11){\line(1,1){14}}
+\put(25,11){\line(-1,1){14}}
+\put(25,11){\line(0,1){14}}
+\put(11,25){\line(1,0){14}}
+\put(11,11){\line(-1,0){9}}
+\put(11,11){\line(0,-1){9}}
+\put(11,11){\line(-1,-1){6}}
+\put(25,11){\line(1,0){9}}
+\put(25,11){\line(0,-1){9}}
+\put(25,11){\line(1,-1){6}}
+\put(11,25){\line(-1,0){9}}
+\put(11,25){\line(0,1){9}}
+\put(11,25){\line(-1,1){6}}
+\put(25,25){\line(1,0){9}}
+\put(25,25){\line(0,1){9}}
+\put(25,25){\line(1,1){6}}
+\color{accent}
+\put(2,11){\circle*{1.9}}
+\put(11,2){\circle*{1.9}}
+\put(5,5){\circle*{1.9}}
+\put(34,11){\circle*{1.9}}
+\put(25,2){\circle*{1.9}}
+\put(31,5){\circle*{1.9}}
+\put(2,25){\circle*{1.9}}
+\put(11,34){\circle*{1.9}}
+\put(5,31){\circle*{1.9}}
+\put(34,25){\circle*{1.9}}
+\put(25,34){\circle*{1.9}}
+\put(31,31){\circle*{1.9}}
+\color{ink}
+\put(11,11){\circle*{3}}
+\put(25,11){\circle*{3}}
+\put(11,25){\circle*{3}}
+\put(25,25){\circle*{3}}
+\end{picture}\end{minipage}\hfill\begin{minipage}[c]{.68\linewidth}
+{\sffamily\bfseries 16 阶的唯一极值图}\par
+完全图 $K_4$ 的每个顶点各挂三片叶。化简后非零项的最小个数为
+\[
+  a(16)=2^4-4-1+2^3\cdot4\,(2^3-1)=235.
+\]
+\end{minipage}
+\vfill
+{\color{light}\hrule height .7pt}
+\vspace{2mm}
+{\small\color{muted}研究预稿\quad 所有主要定理均经 Lean 内核检查。精确核秩和较小删叶反例另有计算证明。本文由 AI 生成，尚未经外部同行评审。}
+
+\parttitle{graph}{01}{OEIS A402716}{连通图的幂等边多项式至少有多少项}
+
+解答 Paweł Kwaczyński 在 \href{https://oeis.org/A402716}{OEIS A402716} 提出的猜想。以下图均为有限简单图。\par
+
+\subsection*{定理}
+
+在整数系数多项式中按 $x_v^2=x_v$ 化简。对每个 $n\ge1$，在所有 $n$ 阶连通图 $G$ 上，
+\begingroup\small
+\[
+\min_G \#\operatorname{supp}\left(1-\prod_{uv\in E(G)}(1-x_ux_v)\right)
+=
+\min_{\substack{1\le k\le n,\ \ell_i\ge0\\
+\ell_1+\cdots+\ell_k=n-k}}
+\left(2^k-k-1+2^{k-1}\sum_i(2^{\ell_i}-1)\right),
+\]
+\endgroup
+其中 $k,\ell_i$ 均为整数。对任一给定的 $k,\ell_i$，右端括号中的值由在完全图 $K_k$ 的第 $i$ 个顶点上悬挂 $\ell_i$ 片叶得到。固定 $k$ 时，叶数尽量均分即达最小值。\par
+
+\subsection*{1. 把常数项算进去}
+
+记 $P_G=\prod_{uv\in E(G)}(1-x_ux_v)$，$F(G)=\#\operatorname{supp} P_G$。其常数项为 1，因此题目问的是 $F(G)-1$ 的最小值。对空图也取 $F(\varnothing)=1$。\par
+
+$P_G$ 在集合 $S$ 的示性向量上取值 1 当且仅当 $S$ 独立，否则取 0。一个多重线性多项式由所有这些取值唯一确定，因为在 $S$ 处的值是下标包含于 $S$ 的所有系数之和。特别地，单点项系数为 0，边项系数为 $-1$。对非空集合 $S$，其系数为
+\[
+[x_S]P_G=(-1)^{|S|}\sum_{\substack{J\subseteq S\\J\text{ 独立}}}(-1)^{|J|}. \tag{1}
+\]
+
+定义
+\[
+B(k;\ell)=2^k-k+2^{k-1}\sum_{i=1}^k(2^{\ell_i}-1),
+\qquad
+f(n)=\min_{k+\sum\ell_i=n} B(k;\ell),\quad k\ge1 .
+\]
+对上述带叶完全图，不取叶子的单项式中，有常数项和所有至少含两个核心点的项。它们的非零性由 (1) 中的 $1-|S|$ 得到。若指定非空叶集，将其余叶变量置零，固定核心变量取 0 或 1。要在指定叶集上得到非零系数，所有这些叶子的邻点都须被取到，同时核心中至多取一个点。所以叶子必须来自同一组 $i$，此时作为核心变量的多项式是 $\pm x_i\prod_{j\ne i}(1-x_j)$，恰有 $2^{k-1}$ 项。得到 $F=B(k;\ell)$。均分最优来自把大小差至少 2 的两组改得更接近时，两个 2 的幂之和严格减少。\par
+
+后面用到对 $m\ge1,t\ge0$ 的估计
+\[
+f(m+2t)+2\le 2^t(f(m)+2). \tag{2}
+\]
+只须证 $f(m+2)\le2f(m)+2$。取实现 $f(m)$ 的构造。若 $k=1$，在新图中用两个核心点，叶数 $m-1,1$，即满足该式。若 $k\ge2$，给最小的两组各添一片叶。新值减去 $2f(m)+2$ 等于
+\[
+k-2-2^{k-1}\sum_{\text{其余组}}(2^{\ell_i}-1).
+\]
+当 $k=2$ 或至少有一片叶时，它不大于零。$k\ge3$ 而无叶不可能是最优的，因为改成 $k-1$ 个核心点带一片叶就更小。迭代即得 (2)。\par
+
+\subsection*{2. 投影下界与可删去的一对顶点}
+
+记 $\alpha(H)$ 为最大独立集大小，$\tau(H)=|V(H)|-\alpha(H)$。对任意顶点划分 $U\sqcup W$，有
+\[
+F(G)\ \ge\ 2^{\tau(G[W])}
+\big(F(G[U])+\#\{u\in U:u\text{ 有邻点在 }W\}\big). \tag{3}
+\]
+
+为证此式，将 $P_G$ 按 $U$ 上的单项式分组，写作 $\sum_{T\subseteq U}x_T Q_T(x_W)$。每个 $Q_T$ 都在 $W$ 的非独立集上为零，因为把 $W$ 固定成非独立集后，$P_G$ 在所有 $U$ 的赋值上都为零。若 $Q_T$ 不为零，取一个按包含关系极大的 $J\subseteq W$ 使 $Q_T(1_J)\ne0$。它必为独立集。将 $J$ 中的变量置 1，所得多项式为
+\[
+Q_T(1_J)\prod_{v\in W\setminus J}(1-x_v).
+\]
+特化变量不会增加项数，故 $Q_T$ 至少有 $2^{|W|-|J|}\ge2^{\tau(G[W])}$ 项。把 $W$ 变量全置零可见，至少有 $F(G[U])$ 个非零组。每个与 $W$ 相邻的 $u\in U$ 又提供一个额外的非零单点组，因为边项非零而单点项系数为零。证得 (3)。\par
+
+取 $U=\varnothing$ 得 $F(G)\ge2^{\tau(G)}$。若连通图中有一条边，其两端点删去后仍为非空连通图，取 $W$ 为这两个端点。由连通性及 (3)，
+\[
+F(G)\ge2(F(G[U])+1).
+\]
+对阶数作强归纳时，结合 (2) 即得 $F(G)\ge f(n)$。因此在处理其余情形时可假设不存在这样的一对顶点。\par
+
+\subsection*{3. 独立集分解}
+
+取独立集 $I$ 使 $|I|-|N(I)|$ 最大，平局时使 $|I|$ 最大。记 $C=N(I)$，$k=|C|$，$H=G-(I\cup C)$，$h=|V(H)|$。允许 $I$ 为空。\par
+
+对 $D\subseteq C$，若其在 $I$ 中的邻点少于 $|D|$ 个，将这些邻点从 $I$ 删除可提高所最大化的差，矛盾。所以由 Hall 定理可给 $C$ 中各点匹配互异的 $I$ 中邻点。在连通且 $n\ge2$ 的图中 $I$ 没有孤立点。把 $I$ 中剩下的顶点也各分给一个相邻的核心点，得到互不相交的组 $I_v$，大小记为 $\ell_v\ge1$。这里允许同一顶点还有别的邻点。\par
+
+若 $H$ 中有非空独立集 $J$ 满足 $|N_H(J)|\le |J|$，则 $I\cup J$ 使差更大或差相同而集合更大，矛盾。因此
+\[
+h>0\quad\Longrightarrow\quad \alpha(H)<h/2,\qquad \tau(H)\ge \lfloor h/2\rfloor+1. \tag{4}
+\]
+后文以 $G_0=G[I\cup C]$ 为对象。由 (3)，$F(G)\ge2^{\tau(H)}F(G_0)$。\par
+
+\subsection*{4. 分组计数}
+
+设 $K=G[C]$。对 $K$ 的独立集 $D$，令 $m(D)$ 是包含 $D$ 的最大独立集大小。令 $p_v=2^{\ell_v}-1$，$q_v=(p_v-1)/2=2^{\ell_v-1}-1$。空积取 1。\par
+
+对 $R\subseteq I$，记 $D=\{v:R\cap I_v\ne\varnothing\}$。若 $D$ 在 $K$ 中独立，扩充为大小 $m(D)$ 的独立集 $J$。在 $P_{G_0}$ 中把 $J$ 的变量置 1，$I\setminus R$ 的变量置零。由于 $J$ 极大，$C\setminus J$ 中每点与 $J$ 相邻。由于分组方式，$R$ 中每点也与 $J$ 相邻。因此所得多项式正是
+\[
+\prod_{v\in C\setminus J}(1-x_v)\prod_{i\in R}(1-x_i).
+\]
+其中含全部 $R$ 的 $2^{k-m(D)}$ 个单项式，在特化前必须来自 $I$ 部分恰好为 $R$ 的不同单项式。不同 $R$ 所计的项互不相交。对指定 $D$ 有 $\prod_{v\in D}p_v$ 种 $R$。得到
+\[
+F(G_0)\ \ge\sum_{D\ \text{独立}}2^{k-m(D)}\prod_{v\in D}p_v. \tag{5}
+\]
+空集项还可以换为精确贡献 $F(K)$。\par
+
+\textbf{推论一。} 对任意分组，
+\[
+F(G_0)\ge2^k \sum_{A\ \text{独立}}\prod_{v\in A}q_v. \tag{6}
+\]
+在 (5) 中展开 $\prod_{v\in D}(1+2q_v)$。固定独立集 $A$，取含 $A$ 的最大独立集 $J$，对所有 $A\subseteq D\subseteq J$ 都有 $m(D)=|J|$。这些项给 $\prod_{v\in A}q_v$ 的系数之和为 $2^{|J|-|A|}2^{k-|J|}2^{|A|}=2^k$，其余贡献非负。\par
+
+\textbf{推论二。} 若 $k\ge1$ 且每个 $\ell_v\ge2$，则 $F(G_0)\ge B(k;\ell)$。\par
+
+将 (5) 中每项非空 $D$ 的贡献均分给 $D$ 的顶点。固定 $v$，取含 $v$ 的最大独立集 $J$，$m=|J|$。仅计 $v\in D\subseteq J$，用 $|D|\le2^{|D|-1}$ 和 $p_u\ge3$，分给 $v$ 的量至少为
+\[
+2^{k-m}p_v\prod_{u\in J\setminus\{v\}}(1+p_u/2)
+\ \ge\ 2^{k-1}p_v(5/4)^{m-1}.
+\]
+这已覆盖 $B$ 的叶子部分。凡 $v$ 在 $K$ 中有非邻点，$m\ge2$，额外得到至少 $3\cdot2^{k-3}$。若有至少三个这样的顶点，额外部分已超过 $2^k$。若恰有两个，$K$ 只少一条边，不包含该缺边两端的子集仍诱导完全图，故 $F(K)\ge2^k-k-2^{k-2}$，额外部分也足够补缺。若没有，则 $K$ 是完全图，$F(K)=2^k-k$。不可能只有一个这样的顶点。此处 $F(K)$ 仅使用空叶集的项，没有重复计数。\par
+
+\subsection*{5. 完成归纳}
+
+$n=1,2$ 直接成立。设 $n\ge3$，小于 $n$ 阶的连通图已满足定理。由第 2 节可以排除删去某条边的两端后仍连通的情形。\par
+
+称 $\ell_v\ge2$ 的组为大组，分别记大组和单叶组个数为 $r,w$，故 $k=r+w$。令
+\[
+m=\sum_{\text{大组}}(1+\ell_v),\quad Q=\sum_{\text{大组}}q_v,\qquad n=m+2w+h .
+\]
+有 $Q\ge r$，若 $r>0$，直接取这 $r$ 组的完全图构造得
+\[
+f(m)\le 2^r(1+Q+r/2)-r. \tag{7}
+\]
+同时由 (3)、(6) 的空集和单点项，
+\[
+F(G)\ge2^{k+\tau(H)}(1+Q). \tag{8}
+\]
+
+\clearpage\subsubsection*{情形一，$h=0$}
+
+若 $w=0$，直接用推论二。设 $w>0$。把每组连同其核心点缩成一个顶点，得到连通图。若没有大组，收缩图的任一生成树的叶子对应可删去的一对顶点。若大组在收缩图中诱导连通图，将大组缩成一点，在所得图的生成树中取另一片叶，也得到可删去的一对顶点。这里用到每组内部有一棵星形生成树，所以收缩后连通可提升为原图中相应顶点集连通。\par
+
+故大组诱导的收缩图不连通，$r\ge2$。不同连通分量之间至少有 $r-1$ 对大组，每对核心点互不相邻。它们在 (6) 中每对多贡献至少 $2^k$。因 $r-1\ge r/2$ 且 $r\ge2$，
+\[
+F(G)\ge2^{r+w}(1+Q+r-1)
+\ge2^w(f(m)+2)\ge f(n)
+\]
+其中用了 (7)、(2)。\par
+
+\subsubsection*{情形二，$h=2a>0$}
+
+由 (4)、(8)，$F(G)\ge2^{w+a}2^{r+1}(1+Q)$。当 $r\ge1$ 时，(7) 和 $Q\ge r$ 给出 $f(m)+2\le2^{r+1}(1+Q)$，再用 (2) 即可。当 $r=0$ 时，$n=2(w+a)$，从 $f(2)=2$ 出发应用 (2)，得 $f(n)+2\le2^{w+a+1}$，也足够。\par
+
+\subsubsection*{情形三，$h=2a+1$}
+
+由 (4)、(8)，仍有 $F(G)\ge2^{w+a}2^{r+1}(1+Q)$。若 $r\ge2$，在 (7) 的构造中给 $q_v$ 最小的一组再加一片叶，$Q$ 增加 $q_v+1$。由于 $Q-q_v\ge r-1\ge r/2$，
+\[
+f(m+1)+2\le 2^r(1+Q+q_v+1+r/2)-r+2\le2^{r+1}(1+Q).
+\]
+若 $r=1$，唯一大组的叶数为 $\ell\ge2$，取两个核心点，叶数 $\ell-1,1$，得 $f(m+1)+2\le 2^\ell+4\le 2^{\ell+1}=2^{r+1}(1+Q)$。两种情况都可再用 (2)。\par
+
+最后设 $r=0$。若 $\tau(H)\ge a+2$，从 $f(1)=1$ 应用 (2)，得 $f(n)+2\le3\cdot2^{w+a}$，由 (8) 足够。否则 $\alpha(H)=a$，取 $H$ 中大小为 $a$ 的独立集。由第 3 节对 $H$ 的严格邻域不等式和 Hall 定理，它能匹配到其余 $a+1$ 个点中。加上全部单叶组的边，$G$ 得到一个只漏一个顶点的匹配。缩掉所有匹配边后，连通图有至少两个顶点。在其生成树中取一片不对应漏点的叶子，便得到一条可删去两端的边，矛盾。\par
+
+以上穷尽所有情况，故 $F(G)\ge f(n)$。第 1 节的构造达到等号，减去常数项即得原猜想。$\square$\par
+\parttitle{graphmore}{01B}{OEIS A402716}{最小项数的闭式与全部极值图}
+
+这是\hyperref[graph]{原猜想证明}的加强。取
+\[
+s=\lfloor\sqrt n\rfloor,\qquad q=\lfloor n/s\rfloor,\qquad r=n-sq.
+\]
+对每个 $n\ge1$，有
+\[
+\boxed{a(n)=(s+r)2^{s+q-2}-(s-2)2^{s-1}-s-1.}
+\]
+当 $n\ge9$ 时，所有极值图都同构。作 $K_s$，给其中 $r$ 个顶点各添 $q$ 片叶，其余各添 $q-1$ 片叶，便得到唯一的同构类型。阈值 9 是锐的。\par
+
+\subsection*{1. 最优的核心阶数}
+
+沿用原证明，令 $f(n)=a(n)+1$ 把常数项记入。记 $f_k(n)$ 为核心大小固定为 $k$ 时 $B(k;\ell)$ 的最小值，$1\le k\le n$。设
+\[
+C_k=(k-2)2^{k-1}+k,\qquad
+A_t(n,k)=2^{t-2}\{n+k(k+1-t)\}-C_k,\qquad t\ge2.
+\]
+对任意非负整数 $a,b$，$2^a\ge2^b(1+a-b)$，等号恰在 $a=b,b+1$。当 $a<b$ 时右侧非正，其余情形归结为 $2^d\ge1+d$。把 $a=k-1+\ell_i,\ b=t-2$ 代入并相加，得到
+\[
+B(k;\ell)\ge A_t(n,k).
+\]
+取 $t=k+\lfloor n/k\rfloor$，给每组分配 $\lfloor n/k\rfloor-1$ 或 $\lfloor n/k\rfloor$ 片叶，恰好可以取等。特别地 $f_k(n)=\max_{t\ge2} A_t(n,k)$，等号要求上述均分方式。\par
+
+两个相邻核心阶数在同一条支撑线上的差为
+\[
+A_t(n,k+1)-A_t(n,k)=2^{t-2}(2k+2-t)-k2^{k-1}-1. \tag{1}
+\]
+
+若 $k<s$，取 $t=k+1+\lfloor n/(k+1)\rfloor\ge 2k+2$。这使 $A_t(n,k+1)=f_{k+1}(n)$。式 (1) 严格为负，故 $f_{k+1}(n)< f_k(n)$。\par
+
+若 $s\le k<n$ 且 $k\ge2$，取 $h=\min(k+1,\lfloor n/k\rfloor)$，则 $A_{k+h}(n,k)=f_k(n)$。唯一需说明的情形是 $\lfloor n/k\rfloor=k+2$，此时 $n<(k+1)^2$ 迫使 $n=k(k+2)$，所有组均有 $k+1$ 片叶，所取支撑线仍然取等。由
+\[
+2^{h-1}(k+2-h)\ge h(k+2-h)
+= k+1+(h-1)(k+1-h)\ge k+1,
+\]
+式 (1) 在 $t=k+h$ 时至少为 $2^{k-1}-1>0$，所以 $f_k(n)< f_{k+1}(n)$。\par
+
+因此 $n\ge4$ 时最优核心阶数唯一为 $s$。$n=1,2,3$ 直接代入可知 $s$ 也最优，后两阶的 $k=1,2$ 并列。把 $k=s$ 代入 $A_{s+q}$ 并减去常数项就得到所示闭式。\par
+
+\subsection*{2. 哪些连通图能取等}
+
+先加强原证明中的两点递推。对 $m\ge7$ 令 $k=\lfloor\sqrt m\rfloor$、$t=k+\lfloor(m+2)/k\rfloor$。有
+\[
+\begin{aligned}
+2f(m)+2-f_k(m+2)&\ge 2A_{t-1}(m,k)+2-A_t(m+2,k)\\
+&=(k-2)(2^{t-2}-2^{k-1}-1).
+\end{aligned}
+\]
+当 $k\ge3$，右侧严格为正。当 $k=2$，$m=7,8$，而 $m+2$ 的最优核心大小为 3，故 $f(m+2)<f_2(m+2)$。总有 $f(m+2)<2f(m)+2$。\par
+
+由原证明的投影下界，若能删去一条边两端而仍连通，则 $n\ge9$ 时不可能取等。在原证明第 5 节中，余图非空或存在单叶组的各分支，或者导出一对这样的可删端点，或者实际得到 $F(G)\ge f(n)+2$（参见各分支中先加 2 再使用的放大界）。故极值图必须满足 $h=0$ 且所有组至少有两片叶侧顶点。\par
+
+由\hyperref[audit]{独立复核中的整数计数}，若核心不是完全图，则 $F(G)\ge B(k;\ell)+k$，同样不可能取等。最后，若某个分给核心点 $u$ 的叶侧顶点 $i$ 还邻接另一核心点 $v$，则对任何核心点集 $T$，(1) 式的独立集交错和在 $G[T\cup\{i\}]$ 上为 $-|T\cap N(i)|$，这里用的是原证明第 1 节的式 (1)。所以除了全部包含 $u$ 的 $2^{k-1}$ 个核心点集，至少还有 $T=\{v\}$ 产生非零项，仍是严格不等式。\par
+
+这证明了其余点均为真正的叶子。第 1 节的两个等号条件给出核心大小和每组叶数。反方向已由带叶完全图的显式计数证明。任意两个满足该描述的图，可先按叶数配对核心点，再逐组配对叶子，从而同构。\par
+
+\subsection*{3. 8 阶的例外}
+
+取中心 $c$，接一片叶 $z$ 和三条长度为 2 的臂 $c-u_i-v_i$，$i=1,2,3$。将 $c$ 的变量设为 0 或 1，$P_G$ 分别化为
+\[
+P_0=\prod_i(1-x_{u_i}x_{v_i}),\qquad
+P_1=(1-x_z)\prod_i(1-x_{u_i}).
+\]
+两者的支撑只有常数项重合。于是 $P_G=P_0+x_c(P_1-P_0)$ 有 $8+(8+16-2)=30$ 项，去掉常数项即为 $a(8)=29$。它的度序列与两端各挂三片叶的 $K_2$ 不同。\par
+
+\subsection*{形式化范围}
+
+\textcolor{accent}{Extremal.lean} 的 \textbf{formula\_lower、formula\_attained、equality\_iff} 已用 Lean 4.34.1 检查，公理仅为 \textbf{propext、Classical.choice、Quot.sound}。前两个定理给出闭式下界与取到性，第三个给出所有 $n\ge9$ 的图取等的充要结构。由结构得到同构的最后配对和上面的 8 阶例外在这里给出自然语言证明。支撑线计算在 \textcolor{accent}{Tangent.lean} 与 \textcolor{accent}{Optimum.lean}，严格不等式在 \textcolor{accent}{Equality.lean}。\par
+\parttitle{ding}{02}{arXiv 2612.29266}{九状态序列的阿贝尔复杂度是 2-正则的}
+
+解答 Yubo Ding 在 \href{https://arxiv.org/abs/2612.29266v1}{Abelian and Factor Complexity of Meta-Automatic Sequences via Ruler Words} 第 7 节提出的问题 1。序列见原文第 4 节表 2 之前，正则性的定义在第 2 节。\par
+
+\subsection*{命题}
+
+取 $\nu(0),\nu(1),\nu(2),\nu(3)=0,1,0,0$，且对每个 $n\ge1$ 令
+\[
+\nu(4n)=\nu(4n+1)=\nu(n),\qquad
+\nu(4n+2)=1-\nu(2n),\qquad
+\nu(4n+3)=\nu(2n+\nu(n)).
+\]
+长度 $n$ 的窗口从任意 $i\ge0$ 开始。记 $\rho(n)$ 为这些窗口中不同的二元计数向量 $(\#0,\#1)$ 的个数，包括 $\rho(0)=1$。\par
+
+\textbf{定理}　$\rho$ 是 2-正则的。即所有序列
+\[
+\big(\rho(2^e n+r)\big)_{n\ge0},\qquad e\ge0,\quad 0\le r<2^e
+\]
+在 $\mathbb Q$ 上张成有限维空间。因而原问题所问的非正则性不成立。\par
+
+关键在于，若两个窗口在某种整权下的差已足够大，继续细分后，端点处新增或删掉的有限个字母永远不足以颠倒它们的次序。这使得每个长度只须记住有限种相对数据，而绝对极值可以无界增长。\par
+
+\subsection*{1. 四倍分块}
+
+用状态 0 专门表示指标 0。正指标 $i$ 的状态由三元组 $(\nu(i),\nu(2i),\nu(2i+1))$ 给出。若该三元组是 $(a,b,c)$，则两个子状态分别为 $(b,a,a)$ 与 $(c,1-b,b)$ 或 $(c,1-b,c)$，右子状态的最后一位在 $a=0$ 时取 $b$，在 $a=1$ 时取 $c$。记状态为 $s_i$，二字母替换为 $h$，使 $s_{2i}s_{2i+1}=h(s_i)$。表中两个相连的数字表示两个状态。\par
+
+\begin{center}\small\renewcommand{\arraystretch}{1.12}\begin{tabular}{cccccc}\toprule
+状态 & 三元组 & $h$ & $z$ & $x$ & $y$\\ \midrule
+0 & 初始 & 01 & \ensuremath{-}7 & \ensuremath{-}16 & \ensuremath{-}40\\
+1 & 100 & 23 & 5 & 8 & 20\\
+2 & 011 & 14 & \ensuremath{-}7 & \ensuremath{-}16 & \ensuremath{-}40\\
+3 & 010 & 15 & \ensuremath{-}7 & \ensuremath{-}16 & \ensuremath{-}52\\
+4 & 101 & 26 & 5 & 20 & 56\\
+5 & 001 & 78 & \ensuremath{-}7 & \ensuremath{-}16 & \ensuremath{-}40\\
+6 & 111 & 64 & 5 & 8 & 20\\
+7 & 000 & 73 & \ensuremath{-}7 & \ensuremath{-}16 & \ensuremath{-}40\\
+8 & 110 & 67 & 5 & \ensuremath{-}4 & \ensuremath{-}4\\
+\bottomrule\end{tabular}\end{center}
+
+令 $A$ 把字母权函数 $w$ 变为 $Aw$，即把 $h^2(a)$ 这四个字母的权相加作为 $(Aw)(a)$。取 $z(s_i)=12\nu(i)-7$。逐行相加即得
+\[
+Az=x,\qquad Ax=y,\qquad Ay=2x+2y. \tag{1}
+\]
+这些等式对三列同时取负也成立。以下论证同时适用于两种符号。用 $Z(i,n),X(i,n),Y(i,n)$ 记三种权在半开区间 $[i,i+n)$ 上的和。\par
+
+对 $0\le s,r<4$，把窗口 $(i,n)$ 细分为 $(4i+s,4n+r)$。将对齐的四倍窗口右端延长 $s+r$ 个字母，再从左端删去 $s$ 个字母，就有
+\[
+Z'=X+E_z,\qquad X'=Y+E_x,\qquad Y'=2X+2Y+E_y. \tag{2}
+\]
+这里 $E_w$ 是延长部分的权减去删去部分的权。即使 $n=0$，这个加减式也正确。右端至多延长 6 个字母，左端至多删去 3 个，所以
+\[
+|E_z|\le63,\quad |E_x|\le180,\quad |E_y|\le504.
+\]
+对给定的 $s,r$，三个误差和细分后的端点状态都由\par
+$$ F(i,n)=(s_i,s_{i+n},s_{i+n+1}) $$\par
+决定。事实上，新的终点及其后一位在原终点的四倍位置之后至多偏移 7 位。只保留终点而不保留它的后继将不足以支持这一步。\par
+
+\subsection*{2. 等长窗口的整权差}
+
+给两个等长窗口，记 $u=\Delta X,\ v=\Delta Y$。在两窗口的起点分别选偏移，长度用同一余数细分。由 (2) 得
+\[
+u'=v+a,\qquad v'=2u+2v+b,\qquad |a|\le360,\quad |b|\le1008.
+\]
+以下夹逼对任意两个等长窗口成立。
+\[
+\min(v/3,3v/8)-3000\le u\le\max(v/3,3v/8)+3000. \tag{3}
+\]
+
+\textbf{证明。} 长度零时成立。若父窗口满足 (3)，写 $u=t v+\delta$，其中 $1/3\le t\le3/8$ 且 $|\delta|\le3000$。则
+\[
+u'=\frac{v'}{2+2t}+a-\frac{2\delta+b}{2+2t}.
+\]
+因为 $4/11\le 1/(2+2t)\le3/8$，新斜率仍在原区间中。新误差至多为 $360+(3/8)(6000+1008)=2988\le3000$。任意两个长度 $N>0$ 的窗口都可取长度 $\lfloor N/4\rfloor$ 的父窗口，因此强归纳得证。$\square$\par
+
+特别地，若 $u>6000$，则 $v>8000$，从而 $u'>8000-360>6000$，且 $\Delta Z'\ge u-126>0$。把同一对起点偏移和长度余数从高位到低位逐层带入，得
+\[
+X(i,n)-X(j,n)>6000
+\ \Longrightarrow\
+Z(4^e i+s,4^e n+r)>Z(4^e j+s,4^e n+r) \tag{4}
+\]
+对所有 $e\ge1$ 和 $0\le s,r<4^e$ 都成立。\par
+
+\subsection*{3. 有限种记录与核空间}
+
+令 $P(n)=\max_{i\ge0} Z(i,n)$。每个固定长度的和取有界整数值，极值都能达到。选取一个使 $X(i,n)$ 最大的起点 $i_n$，记 $X_n=X(i_n,n)$ 和 $Y_n=Y(i_n,n)$。\par
+
+对长度 $n$，只记录以下集合，忽略同一记录出现的次数。
+\[
+S_n=\big\{(F(i,n),X(i,n)-X_n,Y(i,n)-Y_n):
+0\le X_n-X(i,n)\le6000\big\}.
+\]
+由 (3)，第三项绝对值不超过 27000。端点只有九种状态，后两项取有界整数，故所有 $S_n$ 只可能是某个固定有限集合的子集。这里无需预设哪一个最大化起点会唯一出现。\par
+
+固定 $e\ge1$ 和 $r<4^e$。任意起点都唯一地写成 $4^e i+s$。由 (4)，若父窗口不在上述范围内，就可以把 $i$ 换成 $i_n$，严格改进 $Z$。因此求 $P(4^e n+r)$ 只需考察记录中的父窗口。\par
+
+若两父窗口的 $F$ 相同，则对相同的 $s,r$ 逐位细分时，每一步的误差相消，即使两个父窗口的长度不同也是如此。设
+\[
+(a_1,b_1)=(1,0),\qquad (a_{e+1},b_{e+1})=(2b_e,a_e+2b_e).
+\]
+反复应用 (2)，两后代的 $Z$ 差恰为 $a_e\Delta X+b_e\Delta Y$。\par
+
+现设 $S_n=S_m$。在长度 $4^e n+r$ 上选一个达到最大值的窗口，在 $S_m$ 中取相同记录的父窗口，起点使用相同余数 $s$。两父窗口的权差为 $X_n-X_m,Y_n-Y_m$，从而
+\[
+P(4^e n+r)-a_eX_n-b_eY_n\le P(4^e m+r)-a_eX_m-b_eY_m .
+\]
+交换 $n,m$ 即得等号。于是存在只依赖于有限记录的函数 $g_{e,r}$，使
+\[
+P(4^e n+r)=a_eX_n+b_eY_n+g_{e,r}(S_n). \tag{5}
+\]
+所有形如 $n\mapsto g(S_n)$ 的函数构成有限维空间，其一组生成元是各记录的指示函数。再加上 $X_n,Y_n$ 和深度零的 $P(n)$，就容纳了 $P$ 的整个 4-核。\par
+
+\subsection*{4. 回到阿贝尔复杂度}
+
+对原权和其负权分别得到 $P_+,P_-$。固定长度的窗口每向右移动一位，1 的个数至多改变 1。因此最小与最大计数之间的每个整数都出现。0 的个数同时由长度确定，故
+\[
+12\rho(n)=P_+(n)+P_-(n)+12.
+\]
+这也适用于空窗口。由 (5) 可知 $\rho$ 的 4-核张成有限维空间 $V$。二进制偶数深度对应四进制深度，奇数深度只需再取 $V$ 中序列的偶数项或奇数项。后两种取项是线性映射，像仍有限维。三者之和包含整个 2-核，定理得证。$\square$\par
+
+\subsection*{数值与形式化核对}
+
+\textcolor{accent}{实验程序} 从三元组规则生成二字母替换，闭合出 33 对可达的相邻状态。对任一 $n\le2^k$，长度 $n$ 的每个窗口都落在一对相邻的 $k$ 级块中，而每一对可达状态展开后确实出现在原词中。程序据此计算到 2048，并用原递推另算同长度前缀。\par
+
+\begin{itemize}
+\item 从 $e=0$ 到 $11$ 的 $\rho(2^e)$ 依次为 $2,3,5,8,13,21,35,55,93,149,253,405$。
+\item 把深度不超过 $e$ 的所有 2-核子序列截取前 32 项，所得矩阵在有理数上的秩依次为 $1,3,7,15,31,32$，其中 $0\le e\le5$。前五个值与原文一致。它们给出下界，没有给出无穷维结论。\hyperref[rank]{定量补充} 另用完整状态图与有理线性代数算出精确的 2-核秩为 1900。
+\item \textcolor{accent}{Lean 主定理} 同时证明满足原规则的序列存在，且任意满足规则的序列均有上述正则性。\textcolor{accent}{原递推和权重}、\textcolor{accent}{窗口分解}、\textcolor{accent}{夹逼与有限性}、\textcolor{accent}{极值传递}、\textcolor{accent}{核空间}、\textcolor{accent}{计数向量} 分别对应证明中的步骤。
+\end{itemize}
+\parttitle{rank}{02B}{arXiv 2612.29266}{计算九状态序列的精确核秩}
+
+\href{https://arxiv.org/abs/2612.29266v1}{原问题} 只要求判定非正则性。用于解答它的\hyperref[ding]{有限维证明} 已经由 Lean 核验。本节另用有限计算求出精确有理秩，\textbf{2-核秩为 1900，4-核秩为 958}。精确秩的计算尚未形式化。完整计算见 \textcolor{accent}{ding\_rank.py}，仅依赖 Python、NumPy、SymPy 和 python-flint。\par
+
+\subsection*{一、在有限个窗口中选取真正需要的窗口}
+
+采用\hyperref[ding]{原证明}中的状态编号，记四字母替换为 $\sigma=h^2$。本节用未居中的权。令 $w_e(a)$ 为 $\sigma^e(a)$ 输出中的 1 的个数，特别地 $w_0$ 是单字母的输出。直接求和可得
+\[
+w_3=2w_2+2w_1+14\mathbf1.
+\]
+因 $\sigma$ 定长，$w_e-2w_{e-1}-2w_{e-2}$ 对每个 $e\ge3$ 都在各字母上取相同值。对两个等长窗口，细分后块和之差 $D_e$ 因而满足 $D_e=2D_{e-1}+2D_{e-2}$，$e\ge3$。\par
+
+设 $P_e(a,t)$ 是 $\sigma^e(a)$ 的前 $t$ 项之和，允许空前缀和全前缀。令
+\[
+U_e(a,b)=\max_{0\le t\le4^e}(P_e(a,t)-P_e(b,t)).
+\]
+若 $a_j$ 是 $\sigma(a)$ 的第 $j$ 个字母（从 0 起算），则
+\[
+U_e(a,b)=\max_{0\le j<4}
+\left(\sum_{i<j}(w_{e-1}(a_i)-w_{e-1}(b_i))+U_{e-1}(a_j,b_j)\right).
+\]
+程序 \textbf{envelopes} 从 $U_0(a,b)=\max(0,w_0(a)-w_0(b))$ 算到 $U_5$，检查 $U_5\le2U_4+2U_3$ 逐项成立。若这个不等式在 $e-1$ 层成立，则在 $e$ 层的每个 $j$ 处，前缀整块之差满足等式递推，末尾的 $U$ 项满足不等式递推，最大值的次可加性给出 $U_e\le2U_{e-1}+2U_{e-2}$。因此这一界对所有 $e\ge5$ 成立。\par
+
+在长度 $n$ 和 $n+1$ 分别记录候选窗口。对一个从 $i$ 开始、长度为 $l$ 的窗口，保留左端字母 $a=s_i$、右端之后的字母 $b=s_{i+l}$ 以及窗口的两种权和 $X,Y$，分别对应 $w_1,w_2$。对于正权和负权各做一遍。只考虑同长度的两条记录。如果候选 $(a,b)$ 对另一候选 $(c,d)$ 的整块权差 $D_e$ 满足
+\[
+D_e\ge U_e(a,c)+U_e(d,b)\quad(e=1,2,3,4),
+\]
+那么左式的等式递推与右式的不等式递推使它在所有后续层成立。细分后从左端删掉任意共同长度的前缀、在右端加上任意共同长度的前缀，前者仍不差。因此可以删掉后者。对负权只需将两个 $U$ 的参数分别对调。删除是传递安全的，因为所保证的是对所有后续偏移逐一比较。\par
+
+特别地，代码 \textbf{dominates} 的四次比较正是 $\Delta X,\Delta Y,2\Delta X+2\Delta Y,4\Delta X+6\Delta Y$。只删去满足这些充分条件的记录。它不必找出全部冗余记录。\par
+
+\subsection*{二、从状态得到有限维线性表示}
+
+两个长度的记录都减去长度 $n$ 的最大 $X$ 和最大 $Y$，两个最大值分开取。对输入的四进制数字 $r$，目标长度为 $4n+r+v$，其中 $v=0,1$。新起点偏移为 $s\in\{0,1,2,3\}$，令 $s+r+v=4c+t$，$0\le t<4$。父窗口长度正好是 $n+c$。从 $\sigma(a)$ 的第 $s$ 位和 $\sigma(b)$ 的第 $t$ 位读新端点。对权 $w_i$，边界改变量 $\epsilon_i$ 为 $\sigma(b)$ 前 $t$ 位的权减去 $\sigma(a)$ 前 $s$ 位的权，乘以当前符号 $\eta\in\{1,-1\}$。\par
+
+各候选的三个相对数值依次为
+\[
+X+\epsilon_0,\qquad Y+\epsilon_1,\qquad
+2X+2Y+14\eta c+\epsilon_2 .
+\]
+遗漏的 $14\eta n$ 是两个长度共有的常数，重新归一化时抵消。先求新窗口的最大三值，再丢弃以后不会更好的候选。故即使当前 $w_0$ 计数依赖某个将被丢弃的窗口，也已正确计入。初始长度 $0,1$ 的记录来自全部可达字母和相邻对。把有限状态图实际扩展到没有新状态为止，然后把四个数字上输出相同且去向等价的状态合并。程序的 \textbf{transducer} 依次得到正权 2530 个状态、负权 2531 个状态，合并后分别为 685、688 个。\par
+
+令 $Z(n),X(n),Y(n)$ 各为正负两次最大值之和，即对应权的极差。令 $v(n)$ 依次包含正权状态的单位向量、负权状态的单位向量和这三个极差。它有 $685+688+3=1376$ 个坐标。两次计算相加时 $14\eta n$ 抵消，所以各数字都有矩阵 $A_r$ 使
+\[
+v(4n+r)=A_r v(n).
+\]
+程序核实 $A_0v(0)=v(0)$，因此允许前导零。输出 $\rho(n)=Z(n)+1$，这里 1 取自第一组状态指示坐标之和。记输出行向量为 $o$。\par
+
+\subsection*{三、上下界相遇}
+
+令 $\mathcal O$ 是 $o$ 经任意有限次右乘 $A_r$ 的行向量张成的空间，$N$ 是其共同零空间。程序用三步求出 $\dim N=417$。\par
+
+\begin{enumerate}
+\item 在素数 65521 的有限域中，从 $o$ 出发，每一轮只对新独立行右乘四个矩阵。累计维数依次为 $1,5,21,85,341,905,933,945,955,957,959,959$。因矩阵与初始行均为整数，模素数独立的 959 行在有理数域也独立。所以 $\dim N\le1376-959=417$。
+\item 取模素数零空间的一组基，换为绝对值最小的整数代表。这只是寻找候选。程序直接找到一个 $417$ 阶单位子矩阵，故这些整数向量确实独立。
+\item 对每个候选列 $z$，用 Python 任意精度整数检查 $oz=0$，以及 $A_rz$ 对每个 $r$ 都在这些列的整数张成中。坐标由上一步的单位子矩阵直接读出，逐项相减后余量须全为零。因此这些向量对所有有限矩阵乘积均不可见，给出相反方向的不等式。此处没有将模素数相关性当成有理相关性。
+\end{enumerate}
+
+设 $R_4=\operatorname{span}_{\mathbb Q}\{v(n)\}$。4-核秩等于 $\dim(R_4+N)-\dim N$，因为评价核子序列只保留 $R_4$ 在商空间中的像。\textbf{add} 采用整数行消元，消去主元时先除两项的最大公因数，再交叉相乘，故只做保持有理线性包的操作。\textbf{kernel\_rank} 从初始列反复作用稀疏矩阵，每增加独立列才扩展它，直至队列为空。可达列空间维数是 1375，加上 $N$ 之后仍为 1375，因此 4-核秩为 $1375-417=958$。直接使用 959 会多算一个在所有真实输入上都不可见的维度。\par
+
+对 2-核，取
+\[
+V(n)=(v(n),v(2n),v(2n+1)).
+\]
+在 $n\mapsto 2n+b$ 下，第一项取原来的第 $2+b$ 项（此处从 1 编号），后两项分别为 $A_{2b}v(n),A_{2b+1}v(n)$。故也得到两个稀疏矩阵。偶数深度恰好给出 $\mathcal O$ 作用在第一项上的所有行，奇数深度遍历 $\mathcal O$ 在第二项和第三项上的所有行。三个位置都可单独取任意深度的行，然后线性组合。相应的共同零空间就是 $N\oplus N\oplus N$。算得 $\dim R_2=2558$，而 $\dim(R_2+N^{\oplus3})=3151$，故
+\[
+\boxed{\operatorname{rank}_2\rho=3151-3\cdot417=1900}.
+\]
+
+附加交叉检查用另一素数 65537 对未消元的实际输入列与观测行组成的评价矩阵取秩，也得到 1900。前 $2^{20}$ 项还与不剪枝、逐个端点对递推的极值计算相符。两项检查只支持复核，不代替上面的全核上下界。\par
+\parttitle{leaf}{03}{MathOverflow 519876}{随机删叶的碰撞概率可以低于路径}
+
+\href{https://mathoverflow.net/q/519876}{Evan Drake，MathOverflow 519876} 问，在每步等概率删去一片叶子直至只剩一个顶点的过程中，对任意 $n\ge4$ 的非路径树和任意 $1\le k\le n-1$，两次独立运行的幸存者相距至少 $k$ 的概率是否严格低于同阶路径。\par
+
+\textbf{答案为否。} 在 $k=1$ 时，取一个中心，从它出发接上 $K=10^7$ 条内部互不相交、各有 $L=10^{19}$ 条边的路径。这棵树有 $KL+1=10^{26}+1$ 个顶点，记为 $T$。令 $C(G)$ 为两个独立幸存者重合的概率。将证明
+\[
+C(T)\le4.59\cdot10^{-14}<5\cdot10^{-14}\le C(P_{KL+1}).
+\]
+取补事件便得到与原猜想严格相反的不等式。以下数字为精确有理数，树的规模用于放宽估计，不主张最小性。\par
+
+\subsection*{1. 把删叶写成抽取臂编号}
+
+只要非空臂至少两条，中心就不是叶子，每条非空臂恰有一个末端叶子。因此可以独立地从全部 $K$ 个编号中均匀抽取，遇到空臂就忽略，否则删去该臂末端。剩一条非空臂时，树成为路径。若这条臂还剩 $m$ 条边，则从中心数起幸存者的位置分布为
+\[
+b(m,r)=2^{-m}\binom mr,\qquad 0\le r\le m.
+\]
+这是因为路径每步等概率删左、右端点，最终位置是删左端点的次数。\par
+
+固定一条臂 $i$。从抽取序列中去掉编号 $i$，设其他各编号都至少出现 $L$ 次所需的抽取数为 $t$。显然 $t\ge(K-1)L$。可以先独立产生一个是否抽到 $i$ 的伯努利序列，再用独立均匀的其他编号填充没有抽到 $i$ 的位置。于是给定 $t$，在第 $t$ 个其他编号出现之前抽到 $i$ 的次数 $j$ 有负二项分布
+\[
+p_j=\binom{t+j-1}{j}\left(\frac{K-1}{K}\right)^t K^{-j}.
+\]
+此处可以预先生成无限的编号序列，不必在实际删叶停止时截断它。臂 $i$ 最后留下当且仅当 $j<L$，且这时剩余长度为 $L-j$。因此若 $F_t=\sum_{j=0}^{L-1}p_j$，由交换对称性有 $\mathbb E F_t=1/K$。\par
+
+\subsection*{2. 只用相邻概率比控制末项}
+
+设 $B=10^8$，于是 $L=1000B^2$，并记 $J=L-1$。从
+\[
+\frac{p_{j+1}}{p_j}=\frac{t+j}{K(j+1)}
+\]
+可见 $0\le j\le J$ 上的最大值为 $p_J$。确实对 $j\le L-2$ 有 $t+j-K(j+1)\ge(K-1)(L-j)-K\ge0$。\par
+
+若 $t\le(K-1)L+KL/B$，对 $L-B\le j<J$ 有
+\[
+\frac{p_j}{p_{j+1}}\ge\frac{L-B}{L+L/B}\ge1-2/B .
+\]
+由伯努利不等式，最后 $B/4$ 项每项都至少是 $p_J/2$。所以 $p_J\le 8F_t/B$。\par
+
+若 $t>(K-1)L+KL/B$，由整数性，对 $J\le j<J+256B$ 有
+\[
+\frac{p_{j+1}}{p_j}\ge\frac{L+L/B}{L+256B}\ge1+\frac1{2B}.
+\]
+每 $2B$ 步至少翻一倍，因此 $p_{J+256B}\ge 2^{128}p_J$。概率不超过 1，故 $p_J\le2^{-128}$。这两种估计覆盖全部 $t$。\par
+
+\subsection*{3. 从每条臂到碰撞率}
+
+对固定的 $r\ge0$，$\sum_{m\ge0} b(m,r)=2$。例如在一串公平抛币中，只要正面次数达到 $r$ 就开始计时，到下一次正面出现之前，含起点在内的平均等待步数为 2。也可由 $\sum_{m\ge r}\binom mr x^m=x^r/(1-x)^{r+1}$ 取 $x=1/2$ 直接得到。\par
+
+记 $u_{i,r}$ 为最后一条臂是 $i$、且最终从中心数的位置为 $r$ 的联合概率。给定 $t$，它等于 $\sum_{j=0}^{J}p_j b(L-j,r)$。第一种情形中它至多为 $16F_t/B$。第二种情形中即便把 $L$ 项都按 $p_J$ 估计，也至多为 $L/2^{128}<1/(KB)$。因此
+\[
+u_{i,r}\le\frac{16}{B}\mathbb E F_t+\frac{1}{KB}=\frac{17}{KB}.
+\]
+每个非中心顶点的幸存概率都至多为 $17/(KB)$。中心处的 $K$ 种末臂事件互斥，须先相加再平方，其幸存概率至多为 $17/B$。用所有非中心点概率之和不超过 1，
+\[
+C(T)=\sum_v \pi_T(v)^2
+\le\left(\frac{17}{B}\right)^2+\frac{17}{KB}
+=\frac{459}{10^{16}}.
+\]
+对 $m$ 条边的路径，Vandermonde 恒等式给出
+\[
+c_m=C(P_{m+1})=4^{-m}\binom{2m}{m}.
+\]
+有 $c_1=1/2$ 且 $c_{m+1}/c_m=(2m+1)/(2m+2)$。由于 $(2m+1)^2\ge4m(m+1)$，归纳得 $4m c_m^2\ge1$。取 $m=KL=10^{26}$，便有 $c_m\ge5\cdot10^{-14}$。证毕。\par
+\parttitle{subset}{04}{OEIS A400093}{自指子集和的增长超过每个固定幂}
+
+\href{https://oeis.org/A400093}{Buyun Shentu 在 OEIS A400093 的条目}给出 $a(1)=1,a(2)=2,a(3)=3$。对 $n\ge4$，$a(n)$ 为前 $n-1$ 项中和为 $n$ 的指标子集数。相等的权在不同指标处可各自选用。\par
+
+\textbf{定理}　第二个猜想成立。对每个实数 $d>0$，\par
+$$\lim_{n\to\infty}\frac{a(n)}{n^d}=+\infty.$$\par
+还可无条件证明 $n\ge8$ 时 $a(n)>n$，以及 $m\ge36$ 时 $11a(m+1)\le12a(m)$。最后一个不等式控制上升速度，未断言 $a(m+1)>a(m)$。原条目中从第 15 项起严格递增的猜想与上述定理分开处理。\par
+
+\subsection*{1. 两条可随因子传递的界}
+
+定义
+\[
+S_m=\sum_{i=1}^m a(i),\quad
+F_m(j)=[x^j]\prod_{i=1}^m(1+x^{a(i)}),\quad
+D_m(j)=12F_m(j-1)-11F_m(j).
+\]
+负指标及次数以外的系数取 0。令 $\delta_s(j)=\min(j,\max(0,s-j))$，这里 $j\ge0$。添加权 $w=a(m+1)$ 时，$F_{m+1}(j)=F_m(j)+F_m(j-w)$，$D_m$ 同样满足这个更新式。\par
+
+证明对每个 $m\ge36$、$j\ge0$，以下条件同时保持。
+\begin{align*}
+& S_m\ge11a(m),\qquad a(m)\ge3m, \tag{1}\\
+& 300F_m(j)\ge \delta_{S_m}(j)^3, \tag{2}\\
+& D_m(j)\ge-40,\quad D_m(j)\ge0\quad(j\ge35), \tag{3}\\
+& D_m(j)\ge20\delta_{S_m+1}(j)-40m
+\quad(\delta_{S_m+1}(j)\ge100). \tag{4}
+\end{align*}
+(3) 第一条对全部非负指标成立。\par
+
+\textbf{起点。} 在 $m=36$ 时，$a(36)=184$，$S_{36}=2026$。按上面的因子更新式从常数多项式 1 开始，逐项计算至第 36 行，可以得到
+\[
+\max_{0\le j\le2026}\frac{\delta_{2026}(j)^3}{F_{36}(j)}
+=\frac{117649}{431}<300,\qquad
+\min_j D_{36}(j)=-39.
+\]
+最后一个为负的 $D_{36}(j)$ 位于 $j=34$。在 $\delta_{2027}(j)\ge100$ 处，$D_{36}(j)/\delta_{2027}(j)$ 的最小值为 $2561/100$。这些有限起点同时由 \textcolor{accent}{Python} 逐项累加和 \textcolor{accent}{Lean} 的内核计算核实。后者对完整的初始系数递推作了检查。\par
+
+\textbf{从第 $m$ 行得到新权。} 由 (1)，第 $m$ 个权大于 $m$，故 $F_m(m)=F_{m-1}(m)=a(m)$。因为 $w=F_m(m+1)$，由 (3) 得
+\[
+11w\le12a(m).
+\]
+由 (1) 有 $10w\le S_m$，因而 $S_m+w\ge11w$。又 $m+1\le S_m/2$，由 (2) 得 $300w\ge(m+1)^3$ 且 $w\ge3(m+1)$。这就证得下一行的 (1)，同时得到了三次下界和比值上界。\par
+
+\textbf{传递 (2)。} 写 $S=S_m$。若 $2j\le S$，直接用第一项 $F_m(j)$。若 $2j\ge S+2w$，直接用第二项 $F_m(j-w)$。其余位置取
+\[
+u=\delta_S(j)=S-j,\quad v=\delta_S(j-w)=j-w,\quad d=\delta_{S+w}(j).
+\]
+则 $u+v=S-w$，而 $2d\le S+w$。因 $10w\le S$，有 $18d\le11(u+v)$。又 $(u+v)^3\le4(u^3+v^3)$，且 $4\cdot11^3<18^3$，所以 $d^3\le u^3+v^3$，可把两项的归纳界相加。\par
+
+\textbf{传递 (3)、(4)。} 当 $j<w$，系数差不变，深度也不变。若 $j\ge w+35$，两项均非负。若 $w\le j<w+35$，则 $\delta_{S+1}(j)=j\ge100$。第一项至少是 $20w-40m\ge40$，足以抵消第二项可能的负值。这验证了 (3)。\par
+
+设新深度 $d=\delta_{S+w+1}(j)\ge100$。在 $2j\le S+1$ 或 $2j\ge S+1+2w$ 的区域，至少一项的旧深度正好为 $d$，另一项若存在至少为 $-40$，足以推出 (4)。在中间区域，两个旧深度均至少为 100，且和为 $S+1-w$，至少是 $d+2m$。相加得到 $D_{m+1}(j)\ge20d-40m$。归纳完成。\par
+
+故 $m\ge36$ 时 $a(m)>m$，$8$ 到 $35$ 由起点计算得到。也有
+\[
+300 a(m)\ge m^3\qquad(m\ge37). \tag{5}
+\]
+
+\subsection*{2. 每隔至多对数步出现一次分叉}
+
+称 $S_m\le3j\le2S_m$ 为第 $m$ 行的中部。令
+\[
+R(m,j)=1+\min(3j-S_m,2S_m-3j)
+\]
+表示中部点离边界的余量。它在 $1$ 与 $S_m+1$ 之间。\par
+
+从第 $m+1$ 行的中部点 $j$ 倒推到第 $m$ 行，仍写 $S=S_m$，$w=a(m+1)$，所以 $10w\le S$。有两种可能。\par
+
+\begin{itemize}
+\item 若 $S+3w\le3j\le2S$，则 $j$ 和 $j-w$ 都在上一行的中部。两种选择分别对应不取和取最后一个指标，系数相加。
+\item 若 $3j<S+3w$，则取 $j$ 仍在中部，且 $j<S/2$。旧行的余量比新行大 $w$，新行余量至多 $2w$，故回退后余量至少变为原来的 $3/2$。若 $3j>2S$，对 $j-w$ 有对称结论。
+\end{itemize}
+
+因此若没有分叉，余量的平方每步至少翻一倍。若全程 $S_m+1\le W$，而 $2^b>W^2$，则连续 $b$ 步中必有一次分叉。各个中部点的系数从第 36 行起都至少为 1，由 (1)、(2) 即可知。按长度 $b$ 的区间向前回退，遇到首次分叉就对两个中部子点分别使用剩下的下界。归纳即得
+\[
+m\ge36+bh,\quad S_m+1\le W,\quad S_m\le3j\le2S_m
+\quad\Longrightarrow\quad F_m(j)\ge2^h. \tag{6}
+\]
+这里分支数随指标子集相乘，即使不同路径后来经过相同的和，也对应不同的指标子集。\par
+
+\clearpage\subsection*{3. 为目标系数留出足够多的回退步}
+
+固定整数 $d\ge0$。设 $16^q\le n<16^{q+1}$，其中 $q\ge30000(d+1)$，令
+\[
+H=100(d+1)q^2 .
+\]
+有 $300H\le q^3$。由 (5)，所有指标 $i>q$ 的权 $a(i)$ 都严格超过 $H$。因此对 $i\le H$，算 $a(i)$ 时至多有前 $q$ 个权可用，连同前三个初值也有 $a(i)\le2^q$。利用 $q^3\le2^q$ 对 $q\ge10$ 成立，
+\[
+S_H\le H2^q\le 4^q\le n.
+\]
+
+取第一个 $S_m\ge2n$ 的 $m$。由 (1) 有 $S_{n-1}\ge2n$，故 $H<m\le n-1$。由 $10a(m)\le S_{m-1}$ 又得 $S_m\le 3n$。所以 $n$ 在第 $m$ 行的中部，并且 $S_m+1\le2^{5q}$。\par
+
+在 (6) 中取 $W=2^{5q}, b=10q+1, h=5q(d+1)$。有 $36+bh\le H$。添加权不会减少任何固定次数的系数，因此
+\[
+a(n)=F_{n-1}(n)\ge F_m(n)\ge2^{5q(d+1)}\ge n^{d+1}.
+\]
+这就给出显式阈值 $n\ge16^{30000(d+1)}$，常数取值仅为了简化证明。对任意实数 $s>0$ 取整数 $d\ge s$，此时 $a(n)/n^s\ge n$ 最终恒成立，故极限为正无穷。$\square$\par
+
+\subsection*{形式化}
+
+\textcolor{accent}{Subsets.answer} 对任意满足原始指标子集计数定义的序列量化，并证明这样的序列存在。它包括 $a(n)>n$、比值上界和实数幂极限。其余部分见\textcolor{accent}{定义}、\textcolor{accent}{起点}、\textcolor{accent}{归纳界}、\textcolor{accent}{回退分叉}与\textcolor{accent}{显式幂次估计}。\par
+\parttitle{block}{05}{MathOverflow 516491}{两块重复问题中的 105p 族}
+
+这是 \href{https://mathoverflow.net/q/516491}{MathOverflow 516491} 的一个无限族结果。尚未证明任意模数的原猜想。依赖 \href{https://aixiv.online/abs/2612.07500}{Shen Xin，aiXiv:2612.07500v2} 的定理 20，引用的具体 Lean 陈述在 \href{https://github.com/kxu9423-droid/mo516491-a380328-lean4/blob/86e268832fa489f5bd7d2d7c09403c9b4b244349/OeisA380328/HundredFiveMaster.lean#L2665}{HundredFiveMaster.lean 末尾}。本文给出该定理所需初始条件的一条计算辅助证明。有限步骤见 \textcolor{accent}{two\_blocks.py}，只用整数与有理数运算。\par
+
+\subsection*{1. 结论和定义}
+
+记 $M=2n-1$，
+\[
+T(j,n)=\min\{k\ge1:\gcd(j+M\binom{k}{2},Mk)>1\}.
+\]
+在 $3\mid M$ 时，设 $q=2u$ 且 $T(j,n)=T(j+q,n)$ 对 $1\le j\le q$ 成立。欲证的整除性质是 $M$ 的每个不大于 $2q$ 的素因数都整除 $q$。这里证明当 $u=105p$、$p>7$ 是素数时此性质成立。它适用于所有这样的有效 $q$，不要求 $q$ 最小。还得到一个关于原题的结论。若最短两块重复长度 $b(n)=210p$，则它确实是 $4n-2$ 的最大 2-稠密无平方因子约数，而且 $p\le420$。\par
+
+以下用文献的定义。$C=C(u)$ 是模 $u$ 的单位群中包含 $1$ 且对以下两种操作封闭的最小集合，代表元取 $1,\ldots,u-1$。\par
+
+\begin{enumerate}
+\item 若 $a\in C$，$d$ 是 $a+cu$ 的正因数，其中 $0\le c\le3$，则 $d\bmod u\in C$。
+\item 若 $a,b\in C$ 且 $ab\le4u$，则 $ab\bmod u\in C$。
+\end{enumerate}
+
+所有产生的类确实都是单位。令 $H=\{h:hC=C\}$，这是单位群的子群。乘以单位是有限群的置换，所以只须证 $hC\subseteq C$。特别地，$2\mid u+1$，乘积 $2a\le4u$，故 $2\in H$。\par
+
+为说明此条件和原题的联系，记 $f(j)=[\gcd(j,M)=1]$。$T=1$ 恰在 $f=0$，且 $f(j)=f(2j)$。对 $1\le j\le u$，有 $f(j)=f(2j)=f(2j+2u)=f(j+u)$。再用原两块相等，得到 $f(j+cu)=f(j)$，$c=0,1,2,3$。从 $f(1)=1$ 出发，两条操作都保留 $f=1$。若 $C$ 为全体单位，则任意素数 $r\le4u$ 若不整除 $u$，就有 $f(r)=1$。这比要求的整除性质还略强。\par
+
+对 $p\ge421$，文献的定理 20 把问题归结为证明每个不超过 130 且与 $u$ 互素的正整数在 $H$ 内，即 \textbf{HasColdStart105 p 130}。下面直接证明这一条件。$11\le p\le420$ 的 77 个素数在第 5 节单独处理。\par
+
+\subsection*{2. 先得到 $C$ 中的小单位}
+
+对每个 $11\le r\le130$ 的素数，设 $D_r=\{1\le a<r:\gcd(a,105)=1\}$。程序的 \textbf{small\_units} 检查这 27 个素数各自都满足
+\[
+\{ab/c\bmod r:a,b\in D_r,\ c\in\{1,2,3\}\}=(\mathbb Z/r\mathbb Z)^\times.
+\]
+除法是模 $r$ 的逆元。现按整数大小归纳。合数单位可由其真因子相乘得到。对素数 $r$，选 $ab/c\equiv-u\bmod r$。因 $a,b<r$、$p\ge421$，归纳得 $a,b\in C$。又 $ab<130^2<u$，所以 $ab\in C$。由 $r\mid ab+cu$ 得 $r\in C$。至此只得到了属于 $C$，不能直接认定这些数在 $H$。\par
+
+\subsection*{3. 乘以 11 的两条轨道}
+
+若 $11\notin H$，取 $x_0\in C$ 使 $y_0=11x_0\bmod u\notin C$。设 $x_i,y_i$ 同时在模 $u$ 下逐次加倍，$X_i=x_i/u,\ Y_i=y_i/u$。两条轨道都是纯周期的，且始终 $x_i\in C,\ y_i\notin C$。由 $11\in C$ 和第二条操作，有 $11x_i>4u$。故
+\[
+r_i=\lfloor 11X_i\rfloor\in\{4,\ldots,10\},\qquad
+11X_i=r_i+Y_i.
+\]
+写 $b_i=\lfloor2X_i\rfloor,\ e_i=\lfloor2Y_i\rfloor$，则
+\[
+2r_i+e_i=11b_i+r_{i+1}. \tag{1}
+\]
+
+\textbf{关键排除。} 对任意 $t\ge11$ 且 $\gcd(t,u)=1$，必有一整条轨道的所有四个提升都不能被 $t$ 整除。即要么对所有 $i,c$ 都有 $t\nmid x_i+cu$，要么对所有 $i,c$ 都有 $t\nmid y_i+cu$。此处 $0\le c\le3$。\par
+
+否则，设 $t\mid x_i+cu$ 且 $t\mid y_j+du$。由第一条操作，$t$ 和 $a=(x_i+cu)/t$ 都在 $C$ 中，其中 $t<u$ 时直接理解为其代表元，下文只用 $t=13,17,19,23$。因 $11a\le4u$，$11a\bmod u\in C$。在模 $u$ 下 $b=(y_j+du)/t$ 等于把 $11a$ 乘以 $2^{j-i}$，且 $0<b<u$。因为 $2\in H$，即使 $j<i$ 也得 $b\in C$。当 $11\le t<u$ 时，再乘 $t$ 得 $y_j\in C$。当 $t\ge u$ 时以 $t\bmod u$ 相乘，乘积只会更小，结论相同。矛盾。特别要注意两个提升可以出现在\textbf{不同的时刻}。\par
+
+对每个辅助素数 $t=13,17,19,23$，选择缺少倍数的一侧。若选 $x$，跟踪\par
+$$ z_i=(-x_i/u)\bmod t\in\{4,\ldots,t-1\},\qquad z_{i+1}=(2z_i+b_i)\bmod t.$$\par
+若选 $y$，改用 $y_i,e_i$。这是因为 $x_{i+1}=2x_i-b_i u$，而 $z_i=0,1,2,3$ 恰好意味着有一个允许的提升被 $t$ 整除。\par
+
+因此有 $2^4=16$ 种有限图。先按 (1) 从每个 $r$ 枚举 $e=0,1$，再逐个附加四个 $z$ 分量。每次删除不在任何有向循环上的边是合法的，真实周期轨道的投影仍是闭游走。代码 \textbf{first\_step} 对各图计算强连通分量。所有留在循环上的顶点在分量内的入度和出度均为 1。若一次循环的标号 $b_i$ 依次是 $b_0,\ldots,b_{h-1}$，那么
+\[
+X_0=\frac{(b_0 b_1\cdots b_{h-1})_2}{2^h-1}.
+\]
+这里起点可取循环中任一点，循环移位不改变约分后的分母。16 种选择的所有这类分母的并集是 $\{1,15,63\}$。然而 $x_i$ 是单位，故 $X_i$ 的约分分母必须为 $u=105p$，矛盾。这就证明了 $11\in H$。\par
+
+\clearpage\subsection*{4. 其余稳定子用区间推进}
+
+假设已知不超过 $B$ 的全部单位在 $H$。取不超过 $N$ 的正整数中，所有素因子均不超过 $B$ 且不为 $3,5,7$ 的数，连同 1，组成集合 $D$。由子群性，$D$ 的每个数都代表 $H$ 中的元素。\par
+
+要把上界从 $B$ 推到 $s$，只需证明对每个单位 $x$，某个 $h\in H$ 使最小正代表元 $x'=hx\bmod u$ 小于 $4u/s$。因为对任意 $a\le s$ 的单位，第 2 节已给出 $a\in C$。若 $x\in C$，则 $ax'\le4u$，得到 $ax'\bmod u\in C$，再乘 $h^{-1}$ 即可。\par
+
+若某个陪集始终避开该短区间，则其中所有归一化代表元 $X$ 都满足 $\{dX\}\ge4/s$，$d\in D$。所以它们只能位于从 $[0,1)$ 删除下列半开区间后所得的有限个分段中。
+\[
+[j/d,(j+4/s)/d),\qquad d\in D,\quad 0\le j<d.
+\]
+对分段 $I,J$，当 $(2I-b)\cap J$ 非空时连一条标号 $b\in\{0,1\}$ 的边。按上一节的方法检查循环。下面是 \textbf{interval\_step} 的实际输出摘要。\par
+
+\begin{center}\small\renewcommand{\arraystretch}{1.12}\begin{tabular}{ccccccc}\toprule
+原上界 $B$ & 新上界 $s$ & 截取 $N$ & 乘数个数 & 剩余分段数 & 循环顶点数 & 最大约分分母\\ \midrule
+11 & 13 & 100 & 11 & 11 & 6 & 7\\
+13 & 19 & 500 & 28 & 28 & 8 & 31\\
+19 & 53 & 500 & 49 & 358 & 41 & 13\\
+53 & 130 & 1000 & 160 & 894 & 213 & 31\\
+\bottomrule\end{tabular}\end{center}
+
+各步每个循环分量仍是单一有向环，且没有一个约分分母被 105 整除。真实的加倍轨道必须周期地落在这些区间内，故假设不成立。这样得到全部 130 以内的稳定子，正好满足先前定理 20 的条件。\par
+
+\subsection*{5. 余下的素数及验证边界}
+
+对 $11\le p\le420$ 的 77 个素数，程序的 \textbf{finite\_case} 从 1 开始依次使用第 1 节两条操作，检查生成集合和全体单位恰好相等。它只取每个提升的非平凡因子及其配对因子，因而即使不枚举所有允许操作，生成集仍是 $C$ 的子集，达到全体单位就足够。\par
+
+\textcolor{accent}{新增 Lean 证明} 已在 Lean 4.36.0 上通过，并直接调用了在本地编译的上游定理 20。小素数也有不同于正向生成闭包的 Lean 证明。详见\hyperref[mcheck]{复核记录}。检索题号、HasColdStart105、105p、文章号、公开仓库与现有更新记录，未发现已经完成此初始条件的公开结论。这里不把这一族结论写成原猜想的一般解答。\par
+\parttitle{perm}{06}{arXiv 2612.20285}{切比雪夫距离下的排列族}
+\begingroup\small\setlength{\parskip}{3pt}
+目标是 \href{https://arxiv.org/abs/2612.20285v1}{Baker 等，猜想 6}，详见\textcolor{accent}{选题}。将 $n=kd$ 的值域分为连续的 $k$ 个大小为 $d$ 的块。每个排列给出一条平衡词，记录各位置所在的块。相同词的两排列距离至多 $d-1$，故上界为 $n!/(d!)^k$。达到上界要给每个词分配各块内的秩，使任意两词至少在一处间距达到 $d$。若所有不同位置的块号只差 1，则距离不足 $d$ 恰好在每一处不同位置都满足高块内秩严格小于低块内秩。\par
+
+\subsection*{局部插入失败}
+
+\href{https://arxiv.org/abs/2302.12855}{Bereg 等 2023 年方法} 处理 $d=2$。一次尝试是在圆周上，按低块的秩 $2,\ldots,d$ 依次把顺时针最近的未分配高块位置标为 $1,\ldots,d-1$，剩下位置标为 $d$。取 $d=3$，位置从零开始，在五个连续位置上取高块位置 $\{0,1,4\}$、低块秩 2 和 3 的位置 $2,3$。另一行相应取 $\{0,1,3\}$ 和 $2,4$。两行完整排列可取
+\[
+(5,6,2,3,4,1),\qquad (5,6,2,4,3,1).
+\]
+两行仅差 1。这个反例打破局部选秩规则，并不打破原猜想。\par
+
+更一般地，若要求一个仅在 $2d-1$ 个位置上工作的规则对任意下层标号都有效，则不可能。固定这些位置，选 $d$ 个作高块，另外 $d-1$ 个任意分配低秩 $2,\ldots,d$。两个高块集合若只交换一个位置 $p\leftrightarrow q$，其余重合处天然相差小于 $d$。直接固定两侧在交换处的低秩均为 $d$，消掉这一依赖。在这种限制下，至少一侧必须始终在相应高块位置给出秩 $d$，否则各取一例便构成冲突。每个高块集合对每个外部位置 $q$ 最多保证一个内部位置 $p$，故最多保证 $d-1$ 条边。所有高块集合的交换图是 $d(d-1)$ 正则的，若 $d>2$ 就无法覆盖所有边。这个障碍只针对允许任意下层输入的增强要求。\par
+
+\subsection*{限制为循环移位}
+
+\textcolor{accent}{程序} 把每个块的次序限制为按位置正序或逆序的循环移位，同一块的方向预先固定。用 SAT 选择每条词的移位，禁止不合距离的选择同时出现。二块 $d=3,4$ 的正正及正反方向各得到满足原距离的 20、70 行，并逐对核对。二块 $d=5$ 的初次无限制运行在 15 分钟后停止，未得到结论。三块 $d=3$ 的四种方向在冲突预算内均未定，依次在 1411、1471、1441、1351 个词的前缀上停下。受限搜索和中间可行性都没有解决猜想。\par
+
+\subsection*{进一步的必要条件}
+
+设 $n=kd$，$k\ge4$，$d\ge3$，并且确有达到 $n!/(d!)^k$ 的排列族。这要求每条平衡词恰好出现一次。对于每个大小为 $d$ 的列集 $S$，考察所有最低值块恰好占据 $S$ 的行。称 $S$ 固定了 $d$ 的位置，如果这些行中值 $d$ 的位置均相同。\par
+
+\textbf{命题}　固定了 $d$ 的位置的 $S$ 占比至多为
+\[
+\frac{3d}{n-d+1}<1.
+\]
+所以任何最优族都不能总是仅由 $S$ 决定 $d$ 的位置。对称地，最高值块中的最小值也受到同样的限制。\par
+
+\textbf{证明。} 固定一个 $d-1$ 元列集 $A$。设有四个不同的列 $x$，使 $S=A\cup\{x\}$ 固定了 $d$ 在 $x$。把四列扩充为与 $A$ 不交的 $d+1$ 元列集 $B$。对每个这样的 $x$，取最低两块分别占 $A\cup\{x\}$ 和 $B\setminus\{x\}$、所有其余块的列集预先固定的一行。每对行只有两列的块号不同。两列中较小的值均为 $d$，差距若达到 $d$，至少有一行必须在对方的指定列放入 $2d$。每行的 $2d$ 最多负责一对行，四行无法覆盖六对，矛盾。\par
+
+于是每个 $A$ 至多有三种这样的扩充。每个固定了 $d$ 位置的 $S$ 恰好对应一个 $A$，由删去该位置得到。故其总数至多 $3\binom n{d-1}$。除以 $\binom nd$ 即得证。\par
+
+这个结果不能排除高值块参与决定低值块内部次序的构造。原猜想一般情形仍未解决。\par\par\endgroup
+\parttitle{audit}{07A}{查重与复核}{幂等多项式的计数}
+
+日期为 2026-12-21 UTC。结论可在 \hyperref[graph]{自然语言证明} 和 \textcolor{accent}{Lean 总定理} 中直接核对。没有外部人员参与审稿。\par
+
+\subsection*{来源及查重}
+
+查阅 \href{https://oeis.org/A402716}{OEIS 条目 A402716} 及 \href{https://github.com/oeis/oeisdata/blob/main/seq/A402/A402716.seq}{OEIS 数据仓库的源记录}。Paweł Kwaczyński 署名，条目版本日期 2026-12-09，原猜想写明检验到 16 阶，允许 $\ell_i=0$。按题号、作者名、幂等多项式非零项、连通图、布尔格反演、诱导子图的独立多项式在 $-1$ 的非零性、独立复形欧拉示性数等关键词检索，另查 arXiv、GitHub、MathOverflow、Zenodo、aiXiv、Hexagon 和 Left to Solve 的公开索引。\par
+
+\href{https://arxiv.org/abs/0904.4819}{Levit 与 Mandrescu 的论文} 和\href{https://arxiv.org/abs/2409.14576}{关于独立集交错和的后续研究} 涉及单个图的 $I(G;-1)$。本题要求在一个图的\textbf{全部诱导子图}上统计该值非零的次数，再在连通图之间取最小值。没有检索到已给出本题精确最小值的一般证明。检索无法排除未被收录或同期进行的研究。\par
+
+\subsection*{另证分组计数中容易丢失的常数}
+
+\hyperref[graph]{正文} 第 4 节推论二使用均分权重。Lean 改用以下不同的整数计数，所以还可交叉检查该处。沿用正文记号，设所有组都至少含两个叶侧顶点。\par
+
+把式 (5) 展开，先保留式 (6) 中的常数、单点和独立二元组。每个 $q_v\ge1$。若 $K$ 为完全图，空叶集的精确贡献是 $2^k-k$，只有空集和单点独立集，得到所需下界。\par
+
+否则取 $K$ 中一个最大独立集 $J$，其大小至少是 2。式 (6) 的常数项 $2^k$ 只用了 $D\subseteq J$ 的项。若顶点 $u$ 邻接所有其余核心点，它不在 $J$ 内，且 $m(\{u\})=1$。所以展开式中 $D=\{u\}$ 的常数项 $2^{k-1}$ 还没有用过。记这样的顶点数为 $t$，独立二元组数为 $p$。每个非全邻接点都被某个独立二元组覆盖，故 $t+2p\ge k$。总下界至少为
+\[
+2^k(1+\sum_v q_v+p)+t2^{k-1}
+\ge 2^k(1+\sum_v q_v)+k2^{k-1}
+=B(k;\ell)+k.
+\]
+这比所需下界多出 $k$，且没有用到关于极值图形状的假设。\par
+
+\subsection*{形式化核对}
+
+\begin{itemize}
+\item \textcolor{accent}{Boolean.lean} 的每个顶点是自然数标签，$V$ 为任意有限标签集。任意有限简单图都可如此标号。每条边只按小端在前取一次。布尔赋值上 $0^2=0,1^2=1$，展开定理和系数唯一性确保在这些赋值上反演等价于合并幂等单项式。系数取整数，允许抵消。
+\item \textcolor{accent}{Projection.lean} 证明归纳需要的投影下界，以及有跨边时额外一个单点组的改进。正文的多边界点版本逐点相加即可。单项式特化后允许抵消，证明只根据特化后仍然非零的项倒推原项的存在，方向正确。
+\item \textcolor{accent}{Critical.lean} 以每个非平凡割有边跨过定义连通性，用 Mathlib 的有限 Hall 定理。独立集最大化的两重择优、余图严格邻域不等式和匹配到互异邻点均已证明。\textcolor{accent}{Pairs.lean} 用极大连通子集代替收缩图的生成树，避免收缩带来的重边。
+\item \textcolor{accent}{Groups.lean}、\textcolor{accent}{Packing.lean} 与 \textcolor{accent}{Core.lean} 中的分组允许同一叶侧顶点有多个核心邻点。多项式计数下界没有假定它在原图中真的是叶子。
+\item \textcolor{accent}{Costs.lean} 的内部归纳加强了所构造的比较图性质，核心点数大于 1 时可以只产生正叶数。它没有限制输入图。\textcolor{accent}{Construction.lean} 对所有弱组合逐个构造图。\textcolor{accent}{最终的 formula} 用 $\mathrm{Fin}\ k\to\mathbb N$ 表示所有弱组合，显式要求 $1\le k\le n$、总和 $n-k$，与原问题一致。
+\item Lean 4.34.1 和 mathlib v4.34.1 编译通过。\textbf{GraphTerms.answer、GraphTerms.expansion、GraphTerms.unique\_coeff} 的公理输出均为 \textbf{propext、Classical.choice、Quot.sound}。命令 \textbf{leanchecker -v GraphTerms} 对 14 个模块重放成功，退出码 0。这是 Lean 自己的内核重放。
+\end{itemize}
+
+\subsection*{独立有限计算}
+
+\textcolor{accent}{graph\_terms.py} 对每个图独立做两件事。一边按边逐次乘以 $1-x_ux_v$，用位集合并幂等变量，另一边列独立集的布尔示性函数并逐位作反演。两个整数系数字典完全相等。NetworkX 图谱中 1 至 7 阶非同构连通图共 996 个，所得最小非零项数依次为 $0,1,3,5,9,13,21$。对 8 至 16 阶只核对了构造的值，依次为 $29,40,56,72,88,120,152,184,235$，与条目一致。这部分没有枚举 8 至 16 阶的全部图，也没有用有限枚举填补一般证明。\par
+\audittitle{dcheck}{07B}{查重与复核}{九状态序列的另一条推导}
+
+复核时间为 2026-12-21 UTC。这里的独立性指不同的数学推导、原始数据重算与内核重放。没有邀请外部研究者审稿。\par
+
+\subsection*{原命题与相关工作}
+
+\begin{itemize}
+\item \href{https://arxiv.org/abs/2612.29266v1}{Ding 原文 v1} 第 2 节以有理数域上的核空间有限维定义正则性。逐页对照第 10 页表 2 上方和第 15 页问题 1，指标从零开始，后四条递推只用于 $n\ge1$，末项为 $\nu(2n+\nu(n))$。第 7 节要求判定非正则性。本文给出否定答案，不假定核秩低于任何实验阈值。
+\item \href{https://arxiv.org/abs/2610.03837}{Allouche 等，arXiv:2610.03837} 给出自动序列的阿贝尔复杂度可以不正则的实例。这个存在性结论没有确定 Ding 所给特定序列的正则性。\href{https://arxiv.org/abs/2612.17056}{Ding 的相关工作} 涉及元自动序列本身的自动性和相关复杂度。原序列自动不推出本文结论。
+\item \href{https://arxiv.org/abs/2504.13584}{Pisot 型替换的广义阿贝尔复杂度} 使用有界平衡性质。当前例子的替换矩阵有多个模大于 1 的特征值。四倍分块后，居中权的二维递推有扩张根 $1+\sqrt3$。例如比较状态 4 和状态 3 的对齐窗口，初始 $x,y$ 差分别为 36 和 108，反复应用 $(u,v)\mapsto(v,2u+2v)$ 得无界差。二者的状态均可达，故序列不满足统一平衡界。
+\item 以论文号、标题、作者、9-state、non-balanced、abelian complexity、2-regular、Pisot、unbounded、factor weights 等组合检索普通网页、arXiv 全文索引及 GitHub、Zenodo、aiXiv、Hexagon 的公开索引。查到原题、镜像及上述相邻文献，未见先行的同题解答或已适用于此例的现成判据。原文 12 月 17 日提交，未收录与同期工作仍可能存在。本记录不作首发权认定。
+\end{itemize}
+
+\subsection*{不使用整数夹逼的另一条核对}
+
+令 $\lambda=1+\sqrt3,\ \mu=1-\sqrt3$，则 $\lambda+\mu=2,\lambda\mu=-2$。设 $L=Y-\lambda X$。直接代入窗口细分公式 (2)，得
+\[
+L'=\mu L+E_y-\lambda E_x.
+\]
+每个窗口都能逐次缩到空窗口，而 $|\mu|<1$，故每个窗口的 $|L|$ 至多为
+\[
+D=(504+180\lambda)/(1-|\mu|)<3800.
+\]
+最后一个不等式也可直接用 $\sqrt3<1.733$ 检查。于是两窗口的权差满足 $|\Delta Y-\lambda\Delta X|\le2D$。若 $\Delta X>6000$，下一层 $\Delta X'>6000\lambda-2D-360>6000$，下一层 $\Delta Z'>6000-126>0$。若 $|\Delta X|\le6000$，则 $|\Delta Y|\le6000\lambda+2D<27000$。这独立推出形式化证明所需的两个截断结论。没有使用最大值或正则性作前提。\par
+
+\subsection*{形式化和计算的交叉检查}
+
+\begin{itemize}
+\item \textcolor{accent}{Word.lean} 证明存在性、二值性、原递推和唯一性。顶层定理对任意满足原规则的自然数序列量化。初始状态 0 和三元组 000 的普通状态 7 分开。负权同样满足三条块和恒等式。
+\item \textcolor{accent}{Count.lean} 直接对起点为任意自然数的两个符号计数向量取集合基数，先证其为整数区间的单射像。单步位移的两个方向都已处理，因此极小起点出现在极大起点之后也成立。
+\item \textcolor{accent}{Transfer.lean} 对每个后代最大值选择真实最优窗口，只要求在相同记录的另一长度中找到一个可行窗口，再交换两长度得到相等。没有假设端点之间的所有组合都能出现。记录集合不须事先证明是自动序列，有限取值足以推出 (5) 的函数空间有限维。
+\item \textcolor{accent}{Regular.lean} 用所有 $0\le r<k^e$ 的偏移定义核，并在 $\mathbb Q$ 上取线性包。以 4 为底到以 2 为底的转换覆盖奇偶两种深度。最后一个定理 \textcolor{accent}{Ding.answer} 在 Lean 4.34.1 与 mathlib v4.34.1 上编译通过。公理输出为 \textbf{propext、Classical.choice、Quot.sound}。对 Ding 及其六个子模块运行 \textbf{leanchecker -v Ding}，全部重放成功，退出码 0。该命令使用 Lean 自己的内核，并非外部证明器。
+\item \textcolor{accent}{计算程序} 从递推生成状态，使用所有可达相邻对的前缀和计算极值，没有调用夹逼或有限记录截断。复现表 2 的九个数和五个有限秩，只作为交叉检查。
+\end{itemize}
+\audittitle{tcheck}{07C}{查重与复核}{删叶过程与 400001 阶反例}
+
+\subsection*{原题和文献}
+
+截至 2026-12-21 UTC，查阅 \href{https://mathoverflow.net/q/519876}{MO 519876} 的正文、问题页和近期讨论。Evan Drake 于 2026-12-20 发帖，明确披露由 AI 提出猜想。原题对所有距离阈值量化，取 $k=1$ 可以直接否定整个命题。原题同时单独询问 $k=1$ 的碰撞率，两个问题由同一反例解决。\par
+
+以题号、英文标题、survivor、collision probability、random leaf removal、election、star、spider 等组合检索，查到\href{https://dmtcs.episciences.org/en/articles/2680}{随机延时的树上选举研究}等背景文献，未检出此极值断言的先行反例。均匀抽取当前叶子与均匀抽取完整删除顺序是两种不同的概率分布。下述方法都只在当前叶子之间等概率选择。未进行外部审稿。\par
+
+\subsection*{大反例的 Lean 对照}
+
+\hyperref[leaf]{初等证明} 给出 $10^{26}+1$ 个顶点的反例。\textcolor{accent}{顶层定理} 同时包含两棵有限诱导图满足 Mathlib 的 \textbf{IsTree}、阶数相同且至少 4、中心的邻点数超过 2、比较图确为一条路径，以及两次独立选举距离至少为 1 的概率严格反向。最终结论对具体图成立，完全不需要生成其顶点清单。\par
+
+\begin{itemize}
+\item \textcolor{accent}{Election} 对当前顶点集取恰有一个邻点的叶子，按删一叶的递推定义每个顶点的幸存概率。\textcolor{accent}{Graph} 列出多臂状态的全部叶子并证明删叶等价于相应长度减 1。\textcolor{accent}{Tree} 用每个非中心顶点的父边和连通性证明是树。\textcolor{accent}{Distance} 验证总概率为 1 和碰撞的补事件。
+\item \textcolor{accent}{Race} 与 \textcolor{accent}{Symmetry} 证明忽略空臂的递推、编号交换对称性和每条臂成为末臂的概率 $1/K$。\textcolor{accent}{Law} 处理中心可能来自任意末臂的重合问题。
+\item \textcolor{accent}{Transform} 走的是独立的有限代数路线。固定一条目标臂，令 $R(a)$ 是状态 $a$ 下目标臂的期望收益，收益函数为末臂还剩 $m$ 条边时的 $b(m,r)-16/B$，若目标臂消失则收益为零。以 $p_{t,j}$ 表示正文第 1 节的负二项概率，令
+\[
+H_t(a)=\sum_{0\le j<L}p_{t,j}\,R(a\text{ 中将目标臂长度改为 }L-j).
+\]
+只要尚有其他臂，负二项的 Pascal 递推与 $R$ 的递推给出 $(K-1)H_t(a)=\sum_{b\ne i}H_{t+1}(a^{(b)})$，其中 $a^{(b)}$ 把臂 $b$ 缩短一步，空臂原样保留。右端的 $t$ 总会增加，故可在阈值处用统一界做有限反向归纳。终止时 $t\ge(K-1)L$。这样无需假定无限求和交换合法或另设停止时间公理。\par
+\item \textcolor{accent}{NegativeBinomial}、\textcolor{accent}{Tail}、\textcolor{accent}{Payoff} 和 \textcolor{accent}{Binomial} 实现概率比、两种区间的界和路径中心二项系数的下界。
+\end{itemize}
+
+\textbf{Spider.answer} 在 Lean 4.34.1、mathlib v4.34.1 上编译通过，依赖的公理只有 \textbf{propext、Classical.choice、Quot.sound}。\textbf{leanchecker -v Spider} 重放 13 个模块成功，退出码 0。内核重放使用 Lean 本身。\par
+
+\subsection*{400001 个顶点的另一反例}
+
+取 $K=20$、$L=20000$。运行 \textcolor{accent}{spider\_small.py} 只需 Python 标准库。精确整数运算给出
+\[
+C(T)\le\frac{875392580}{10^{12}}
+<\frac{891191331}{10^{12}}\le C(P_{400001}).
+\]
+这个规模由下述区间算法核实，未单独做 Lean 形式化。大反例不使用此计算。\par
+
+\subsubsection*{连续时间表示}
+
+给每条臂配一个独立的速率 1 泊松过程，空臂的响铃忽略。由指数分布的无记忆性，下一次有效响铃在非空臂上均匀分布。仅在非空臂至少两条时使用这些钟。固定臂 $i$，记 $W$ 为其余各臂第 $L$ 次响铃的最晚时刻，$N_i(t)$ 为目标臂到 $t$ 时的响铃数。于是 $W$ 与 $N_i$ 独立，且
+\[
+H(t)=\Pr(W\le t)=\Pr(\operatorname{Pois}(t)\ge L)^{K-1}.
+\]
+最后留下臂 $i$ 且剩余长度为 $m\ge1$ 的概率为
+\[
+u_m=\int_0^\infty \Pr(\operatorname{Pois}(t)=L-m)\, dH(t).
+\]
+这是对预先生成的所有时钟定义的事件。若目标臂在其他臂都空之前已经消失，它不计入任何 $u_m$。\par
+
+\subsubsection*{区间计算和误差}
+
+保留 $19700\le W\le21200$、$1\le m\le1600$，网格步长为 $1/2$。固定计数 $j$ 的泊松概率 $e^{-t}t^j/j!$ 在 $t=j$ 处取最大值，该点必在网格上。因此每段内的上界就是两个端点概率上界的较大值。乘以该段 $H$ 增量的上界再求和，即给出所保留质量的逐项上界。每条臂的遗漏质量至多为
+\[
+H(19700)+1-H(21200)+\Pr(\operatorname{Pois}(19700)<L-1600).
+\]
+末项来自计数单调性。总遗漏质量记为 $\delta$，以单臂上界乘 $K$ 控制。\par
+
+端点处用整数 $S=10^{28}$ 表示相对权重的单位。若 $t=x/d$，从众数 $h=\lfloor t\rfloor$ 取 $w_h=S$，向下和向上分别递推
+\[
+w_{j-1}=\lfloor w_jdj/x\rfloor,\qquad
+w_{j+1}=\lfloor w_jx/(d(j+1))\rfloor.
+\]
+向外的乘数均不超过 1，故离众数 $s$ 步时，向下取整的累计误差不超过 $s$。每侧到零时停止。记上侧首个零为 $b$，下侧停下后遗漏的更小指标也按零记。直到 $b$ 的总误差不超过 $(b+1)^2$，后续比值不超过 $b/(b+1)$，故尾误差不超过 $b(b+1)$。程序用宽松的 $E=4(b+1)^2$。若所求事件的权重整数和为 $A$，全部权重和为 $D$，对应概率在 $[A/(D+E),(A+E)/D]$ 内。每一步均向外取整，包含 $H$ 的幂和差。\par
+
+将保留部分的上界代入 $\sum_m u_m((1+z)/2)^m$，以 Horner 法精确展开。常数项乘 $K$ 后平方，正次数项的平方和乘 $K$。由 $0\le p^2-q^2\le2(p-q)$ 对 $0\le q\le p\le1$ 成立，补回被截掉的质量至多多出 $2\delta$。这里 $q$ 指实际保留的质量，再用计算所得上界替代它。路径方面使用 $m c_m^2$ 单调递增，在 $m=128$ 精确算出基准值，再用整数平方根向下舍入。\par
+
+最初的正态极限和数值积分只用于探索参数。它们没有进入上述两个反例的逻辑依据。\par
+\audittitle{acheck}{07D}{查重与复核}{自指子集和的初值与归纳}
+
+2026-12-21 UTC 核对 \href{https://oeis.org/A400093}{OEIS 原条目} 与 \href{https://github.com/oeis/oeisdata/blob/main/seq/A400/A400093.seq}{OEIS 数据库源记录}。它把两个猜想分开提出，并单列了 $a(n)>n$ 的问题。以题号、作者名、原递推描述、子集和、自指分拆、增长超过任意幂等关键词检索普通网页、GitHub、arXiv、MathOverflow、aiXiv、Hexagon 和 Left to Solve 的公开索引，未检索到同一增长猜想的既有证明。相近的 \href{https://oeis.org/A229362}{A229362} 允许分拆时重复使用先前项，不能套用其计数。\par
+
+\subsection*{数学复核}
+
+\begin{enumerate}
+\item \textcolor{accent}{原始定义} 用前 $m$ 个指标集的幂集计数，明确把索引 $i$ 映到 $i+1$。数值相同的两个指标依然能各自选取。形式证明先给出一个满足递推的序列，再证明任何满足递推的序列在正指标上都等于它。没有规定原题未使用的第零项。
+\item \textcolor{accent}{初始计算} 使用 40 位槽存储候选系数，以每个因子对应的移位和加法计算候选行。内核逐行逐项证明其满足递推，并处理支撑外的零。即使起点表中写错一个值或发生进位，也必须通过系数恒等式本身。独立的 \textcolor{accent}{Python 计算} 直接累加整数列表，得到 $S_{36}=2026$、最小相邻加权差 $-39$ 和最后一个负值的位置 34。
+\item 归纳只使用已证的旧行。$a(m)>m$ 在该行由 $a(m)\ge3m$ 给出，故计算 $F_m(m)$ 时新增的第 $m$ 个因子无贡献。先推出 $11a(m+1)\le12a(m)$ 与 $10a(m+1)\le S_m$，再把它们用于下一行。方向不会循环。条目提出的条件性比值假设没有被当作前提。
+\item 反向计数的两个分支按是否选末项区分。即使到达相同和，也不重复计数。若只能留下一支，余量平方至少翻倍，且余量有统一上界。形式化的 \textbf{double\_step} 明确写出了上界和剩余步数，\textbf{many} 才据此迭代出指数下界。
+\item $16^{30000(d+1)}$ 的阈值适用于整数 $d\ge0$，最终极限用任意给定实指数的整数上界，直接验证实数幂和趋于正无穷。证明没有假设 $a(n)$ 递增。尝试直接用有限乘积的单峰性时，$m=6,7,8$ 等多行在中心附近已有下降，所以没有采用这条归纳路线。
+\end{enumerate}
+
+\textcolor{accent}{Lean 总定理} 在 4.34.1 和相同版本 mathlib 上直接编译通过，另由 Lake 构建和 Lean 内核重放通过。\textbf{answer} 和 \textbf{power} 的公理列表均为 \textbf{propext、Classical.choice、Quot.sound}。复核来自独立计算和形式化，不代表外部研究者已审稿。\par
+\audittitle{mcheck}{07E}{查重与复核}{两块重复的初始条件和最大因数}
+
+\subsection*{命题范围与原文}
+
+\href{https://mathoverflow.net/q/516491}{MO 516491} 问的是最短前缀两块相等时的长度。没有把这件事当作整条无限序列具有周期。在 \href{https://oeis.org/A380328}{OEIS A380328} 中，无平方因子和相邻正因数比至多 2 两个条件都需要满足。\par
+
+\href{https://aixiv.online/abs/2612.07500}{Shen Xin 的预印本 v2} 第 20 条定理把 $u=105p$、$p\ge421$ 的整除性质归约到 \textbf{HasColdStart105 p 130}。其中使得乘法保持整个闭包的元素必须属于稳定子。第 2 节里小整数已属于闭包的结论不足以直接调用该定理。\href{https://github.com/kxu9423-droid/mo516491-a380328-lean4/tree/86e268832fa489f5bd7d2d7c09403c9b4b244349}{原库} 给出封闭操作、乘法抵消、初始条件和主定理。用论文号、完整条件名、105p、two-block、stabilizer、MO 号和日期独立检索，至 2026-12-21 UTC 未查到这个初始条件对所有指定素数成立的已有证明。没有邀请外部审稿。\par
+
+\textcolor{accent}{本地总定理} 同时给出三个层次的结果。\par
+
+\begin{enumerate}
+\item \textbf{cold\_start\_105} 证明上游文献明确留下的初始条件，包含所有 $p\ge421$ 的素数。
+\item \textbf{every\_105、all\_shifts} 依次给出整个单位闭包和所有满足 $q/2=105p$ 的有效两块位移的整除性质。这里 $p>7$，整除性质还在原归约的范围 $3\mid 2n-1$ 下陈述。
+\item \textbf{answer} 把整除性质用于最短位移，不再假设 $3\mid 2n-1$。结论是这一族满足原帖 UPD1，而且 $p\le420$。这并没有解决任意 $q$ 的情形。
+\end{enumerate}
+
+\subsection*{从整除性质到最大因数}
+
+若 $3\nmid M$，直接取 $q=2$ 即有效，因此当最短位移 $q=210p$ 时必有 $3\mid M$。上游的 \textbf{isB\_properties\_of\_divisibility} 给出 $q$ 为偶数、无平方因子、所有奇素因数都整除 $M$，且对 $q/2$ 的每个真因数 $d$，存在素数 $r\mid q/2$，$r\nmid d$，$r\le4d$。于是 $q\mid2M$。特别取 $d=105$，这个素数只能是 $p$，故 $p\le420$。\par
+
+从 $d=1$ 出发，把 $d$ 替换为 $dr$，因 $r$ 与 $d$ 互素，新值仍整除 $q/2$。若 $a$ 是 2-稠密的、$r\le 2a$，则 $ar$ 也是 2-稠密的。对任意 $1\le j<ar$，当 $j<a$ 时用 $a$ 在 $(j,2j]$ 中的因数。其余情况若 $j<r$ 则用 $r$，若 $j\ge r$ 则在 $a$ 的因数中对 $\lfloor j/r\rfloor$ 取下一项后乘以 $r$。从 $a=2d=2$ 起迭代到 $q$ 即可。\par
+
+再任取无平方因子且 2-稠密的 $t\mid 2M$，置 $v=\gcd(t,q)$。若 $v<t$，存在 $t$ 的因数 $w$ 满足 $v<w\le2v$。其每个奇素因数至多 $2q$ 且整除 $M$，由整除性质都整除 $q$。又 $2\mid q$，$w$ 无平方因子，故 $w\mid q$，这与 $w>v$ 矛盾。因而实际上有 $t\mid q$，比单纯的大小比较更强。这一转换已在 \textcolor{accent}{Dense.lean} 中证明。\par
+
+\subsection*{两条有限计算路线}
+
+\textcolor{accent}{Python 程序} 直接在强连通分量中找周期，用有理数二进制展开排除分母。在小素数情形正向生成闭包。Lean 的验证路线有以下差异。\par
+
+\begin{itemize}
+\item 由 \textcolor{accent}{Orbit}、\textcolor{accent}{Machine}、\textcolor{accent}{Eleven} 证明，每个允许的状态转移要么降低自然数秩，要么在下一层给出合法转移。无限路径的秩最终恒定。最后一层所有保持秩的转移都附有小分母标签 $c_i/d_i$，满足 $d_{i+1}=d_i\le64$，$2c_i=c_{i+1}+b_id_i$。若 $2x_i=x_{i+1}+b_iu$，则非零整数 $|d_ix_i-c_i u|$ 每步翻倍，又有界于 $64u$。非零性来自 $\gcd(x_i,u)=1$ 与 $d_i<u$。此证法无需把强连通分量算法当作公理。
+\item \textcolor{accent}{Interval} 对每段验证一个短乘数，或验证它的加倍转移和秩。证明同时核对端点递增、覆盖整个区间、全部可能的边界交叉和乘数的分解。
+\item 小素数采用反向矛盾法。假设存在最小遗漏单位 $r$，它必须为素数。若 $2r>u$，则 $2r\bmod u<r$ 立即矛盾。其余情形逐项验证存在某个更小的 $2^j r\bmod u$，或存在两个更小的单位 $a,b$ 使 $ab\le4u$，且 $r$ 整除 $(ab\bmod u)+cu$，$0\le c\le3$。这与正向计算闭包的路线互不依赖。\textcolor{accent}{Short} 验证逻辑，含小素数候选完整性。
+\item \textcolor{accent}{表格生成代码} 的输出随 Lean 文件保存。数据只充当算术见证。所有检查都用内核规约，无外部执行结果公理。
+\end{itemize}
+
+本地编译使用 Lean 4.36.0。上游 \textbf{OeisA380328.HundredFiveMaster} 及其依赖编译成功。上游的 $T$ 定义用 \textbf{T\_spec} 与最小 $k$ 的原始定义相连。\textbf{cold\_start\_105、full\_105、all\_shifts、answer、T\_spec} 的公理输出均仅为 \textbf{propext、Classical.choice、Quot.sound}。\par
+
+Lean 的内核重放分两次进行。第一轮覆盖初始条件及其当时的应用共 13 个模块，第二轮重放了新增的小素数、有限见证和最大因数转换的 4 个模块。两次退出码均为 0，最终整合文件另由 Lean 编译并查询所用公理。\par
+\end{document}

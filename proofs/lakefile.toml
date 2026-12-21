@@ -1,0 +1,22 @@
+name = "MathDiscovery"
+defaultTargets = ["Ding", "GraphTerms", "Spider", "Extremal", "Subsets"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Ding"
+
+[[lean_lib]]
+name = "GraphTerms"
+
+[[lean_lib]]
+name = "Spider"
+
+[[lean_lib]]
+name = "Extremal"
+
+[[lean_lib]]
+name = "Subsets"

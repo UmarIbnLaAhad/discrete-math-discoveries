@@ -1,0 +1,12 @@
+name = "TwoBlock105"
+defaultTargets = ["Cold"]
+moreLeanArgs = ["-s", "65536"]
+
+[[require]]
+name = "mo516491_a380328"
+git = "https://github.com/kxu9423-droid/mo516491-a380328-lean4.git"
+rev = "86e268832fa489f5bd7d2d7c09403c9b4b244349"
+
+[[lean_lib]]
+name = "Cold"
+
