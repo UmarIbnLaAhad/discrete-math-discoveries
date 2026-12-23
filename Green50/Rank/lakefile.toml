@@ -1,0 +1,12 @@
+name = "bgt"
+version = "0.1.0"
+defaultTargets = ["Sharp"]
+
+[[lean_lib]]
+name = "Sharp"
+roots = ["FBGibbs", "FBInfo", "FBInfoAtom", "FBInfoChain", "FBInfoDouble", "FBInfoStep", "FBInfoSums", "FBSeparation", "FBTail", "FBTransferGlue", "FBTransferPinsker"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"

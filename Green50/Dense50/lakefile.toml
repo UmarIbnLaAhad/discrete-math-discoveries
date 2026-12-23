@@ -1,0 +1,16 @@
+name = "dense50"
+version = "0.1.0"
+defaultTargets = ["Dense50"]
+
+[[require]]
+name = "PFR"
+git = "https://github.com/teorth/pfr.git"
+rev = "v4.36.0"
+
+[[require]]
+name = "bgt"
+path = "../Rank"
+
+[[lean_lib]]
+name = "Dense50"
+globs = ["Dense50.+"]

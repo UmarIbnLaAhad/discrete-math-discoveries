@@ -1,0 +1,15 @@
+name = "support50"
+version = "0.1.0"
+defaultTargets = ["Support50"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Support50"
+globs = ["Support50.+"]
+
+
+

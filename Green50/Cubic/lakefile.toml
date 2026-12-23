@@ -1,0 +1,11 @@
+name = "cubic"
+version = "0.1.0"
+defaultTargets = ["Cubic"]
+
+[[require]]
+name = "quad"
+path = "../Quadratic"
+
+[[lean_lib]]
+name = "Cubic"
+globs = ["Cubic.+"]
